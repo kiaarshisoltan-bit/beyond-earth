@@ -3,199 +3,97 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>BEYOND EARTH</title>
-
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>BEYOND EARTH 0.3</title>
 <style>
-*{
- box-sizing:border-box;
-}
-
+*{box-sizing:border-box}
 body{
- margin:0;
- padding:0;
- overflow:hidden;
- background:#102b35;
- color:white;
+ margin:0;background:#102b35;color:white;
  font-family:Tahoma,Arial,sans-serif;
- touch-action:none;
- user-select:none;
+ overflow:hidden;touch-action:none;user-select:none
 }
-
-#game{
- width:100vw;
- height:100dvh;
- display:block;
-}
-
+#game{width:100vw;height:100dvh;display:block}
 #hud{
- position:absolute;
- top:10px;
- right:10px;
- left:10px;
- display:flex;
- justify-content:space-between;
- align-items:flex-start;
- gap:8px;
- pointer-events:none;
- flex-wrap:wrap;
+ position:absolute;top:10px;right:10px;left:10px;
+ display:flex;justify-content:space-between;
+ align-items:flex-start;gap:8px;pointer-events:none
 }
-
 .panel{
- background:#102536e8;
- border:1px solid #6bd9d0;
- border-radius:14px;
- padding:10px 12px;
- font-size:12px;
- box-shadow:0 4px 15px #0004;
+ background:#102536e8;border:1px solid #75e8e0;
+ border-radius:14px;padding:10px 12px;
+ font-size:12px;box-shadow:0 4px 16px #0005
 }
-
-#resources{
- display:flex;
- gap:9px;
- align-items:center;
- flex-wrap:wrap;
-}
-
-.resource{
- white-space:nowrap;
- font-size:14px;
-}
-
+#resources{display:flex;gap:10px;flex-wrap:wrap}
+.resource{white-space:nowrap;font-size:14px}
 #message{
- position:absolute;
- top:95px;
- left:50%;
+ position:absolute;top:105px;left:50%;
  transform:translateX(-50%);
- background:#102c3ded;
- border:1px solid #68e6dc;
- padding:11px 16px;
- border-radius:12px;
- font-size:13px;
- white-space:nowrap;
- opacity:0;
- transition:opacity .2s;
- pointer-events:none;
+ background:#102c3ded;border:1px solid #68e6dc;
+ padding:11px 16px;border-radius:12px;
+ font-size:13px;white-space:nowrap;
+ opacity:0;transition:opacity .2s;pointer-events:none
 }
 
+/* مهم: جهت کنترل‌ها را چپ به راست می‌کنیم */
 #controls{
- position:absolute;
- bottom:20px;
- left:18px;
+ direction:ltr;
+ position:absolute;bottom:20px;left:18px;
  display:grid;
- grid-template-columns:55px 55px 55px;
- grid-template-rows:55px 55px 55px;
- gap:4px;
+ grid-template-columns:58px 58px 58px;
+ grid-template-rows:58px 58px 58px;
+ gap:4px
 }
-
 .control{
  border:1px solid #a8eee4;
- background:#173c4ddd;
- color:white;
- border-radius:15px;
- font-size:24px;
- touch-action:none;
- box-shadow:0 3px 10px #0004;
+ background:#173c4ddd;color:white;
+ border-radius:16px;font-size:24px;
+ touch-action:none;box-shadow:0 4px 12px #0005
 }
-
-.control:active{
- background:#328c86;
-}
-
-#up{
- grid-column:2;
- grid-row:1;
-}
-
-#left{
- grid-column:1;
- grid-row:2;
-}
-
-#down{
- grid-column:2;
- grid-row:2;
-}
-
-#right{
- grid-column:3;
- grid-row:2;
-}
+.control:active{background:#328c86;transform:scale(.94)}
+#up{grid-column:2;grid-row:1}
+#left{grid-column:1;grid-row:2}
+#down{grid-column:2;grid-row:2}
+#right{grid-column:3;grid-row:2}
 
 #actions{
- position:absolute;
- bottom:35px;
- right:20px;
- display:flex;
- flex-direction:column;
- gap:12px;
+ position:absolute;bottom:35px;right:20px;
+ display:flex;flex-direction:column;gap:12px
 }
-
 .action{
  border:1px solid #ffe28a;
- background:#66521de8;
- color:white;
- padding:12px;
- border-radius:50%;
- width:86px;
- height:86px;
- font-weight:bold;
- font-size:14px;
- box-shadow:0 4px 12px #0005;
- touch-action:manipulation;
+ background:#66521de8;color:white;
+ border-radius:50%;width:86px;height:86px;
+ font-weight:bold;font-size:14px;
+ box-shadow:0 4px 12px #0005
 }
-
-.action:active{
- background:#9a7927;
-}
-
+.action:active{background:#9a7927;transform:scale(.95)}
 #help{
- position:absolute;
- bottom:7px;
- right:110px;
- left:110px;
- color:#d4e9e9;
- font-size:10px;
- text-align:center;
- pointer-events:none;
+ position:absolute;bottom:7px;right:110px;left:110px;
+ color:#d4e9e9;font-size:10px;text-align:center;
+ pointer-events:none
 }
-
 @media(max-width:390px){
- #controls{
-  transform:scale(.88);
-  transform-origin:bottom left;
- }
- #actions{
-  transform:scale(.88);
-  transform-origin:bottom right;
- }
- .panel{
-  padding:8px;
- }
+ #controls{transform:scale(.88);transform-origin:bottom left}
+ #actions{transform:scale(.88);transform-origin:bottom right}
+ .panel{padding:8px}
 }
 </style>
 </head>
-
 <body>
 
 <canvas id="game"></canvas>
 
 <div id="hud">
-
  <div class="panel">
-  🚀 <b>BEYOND EARTH</b>
-  <br>
-  <span>منطقه: جنگل کریستالی</span>
-  <br>
+  🚀 <b>BEYOND EARTH</b><br>
+  <span>منطقه: جنگل کریستالی</span><br>
   <small>سیاره AURELIA</small>
  </div>
-
  <div class="panel" id="resources">
-  <span class="resource">🌿 <b id="plants">0</b></span>
-  <span class="resource">🪨 <b id="stones">0</b></span>
   <span class="resource">💎 <b id="crystals">0</b></span>
+  <span class="resource">🪨 <b id="stones">0</b></span>
+  <span class="resource">🌿 <b id="plants">0</b></span>
  </div>
-
 </div>
 
 <div id="message"></div>
@@ -212,66 +110,53 @@ body{
  <button class="action" id="save">ذخیره</button>
 </div>
 
-<div id="help">
- با دکمه‌ها حرکت کن و نزدیک منابع، جمع‌آوری را بزن.
-</div>
+<div id="help">با دکمه‌ها حرکت کن و نزدیک منابع، جمع‌آوری را بزن.</div>
 
 <script>
-
-// ======================================
-// تنظیمات اصلی
-// ======================================
+// ===================================
+// تنظیمات و صفحه بازی
+// ===================================
 
 const canvas=document.getElementById("game");
 const ctx=canvas.getContext("2d");
 
-let W=0;
-let H=0;
+let W=0,H=0;
+let lastTime=0;
+let gameTime=0;
 
 function resize(){
- const dpr=Math.min(window.devicePixelRatio||1,2);
-
- W=window.innerWidth;
- H=window.innerHeight;
-
+ const dpr=Math.min(devicePixelRatio||1,2);
+ W=innerWidth;
+ H=innerHeight;
  canvas.width=W*dpr;
  canvas.height=H*dpr;
-
  canvas.style.width=W+"px";
  canvas.style.height=H+"px";
-
  ctx.setTransform(dpr,0,0,dpr,0,0);
 }
-
-window.addEventListener("resize",resize);
+addEventListener("resize",resize);
 resize();
 
-
-// ======================================
+// ===================================
 // شخصیت Alex
-// ======================================
+// ===================================
 
 const player={
- x:0,
- y:0,
- speed:2.7
+ x:0,y:0,speed:2.7,
+ moving:false,
+ direction:1
 };
 
+let inventory={crystals:0,stones:0,plants:0};
+const keys={};
+const pressed={up:false,down:false,left:false,right:false};
 
-// ======================================
-// منابع بازیکن
-// ======================================
+let particles=[];
+let messageTimer=null;
 
-let inventory={
- crystals:0,
- stones:0,
- plants:0
-};
-
-
-// ======================================
-// منابع موجود در نقشه
-// ======================================
+// ===================================
+// نقشه و منابع
+// ===================================
 
 const objects=[
  {x:-170,y:-80,type:"crystal",taken:false},
@@ -284,329 +169,206 @@ const objects=[
  {x:-20,y:-220,type:"crystal",taken:false},
  {x:300,y:180,type:"stone",taken:false},
  {x:-320,y:-180,type:"plant",taken:false},
- {x:350,y:-260,type:"crystal",taken:false}
+ {x:350,y:-260,type:"crystal",taken:false},
+ {x:90,y:-70,type:"crystal",taken:false}
 ];
-
-
-// ======================================
-// درخت‌های جنگل
-// ======================================
 
 const trees=[
- [-300,-220],
- [-220,-280],
- [-80,-300],
- [120,-280],
- [270,-250],
- [350,-140],
- [-340,-50],
- [-310,170],
- [320,280],
- [180,300],
- [-180,280],
- [-280,220],
- [80,350],
- [390,100],
- [-390,-300]
+ [-300,-220],[-220,-280],[-80,-300],[120,-280],
+ [270,-250],[350,-140],[-340,-50],[-310,170],
+ [320,280],[180,300],[-180,280],[-280,220],
+ [80,350],[390,100],[-390,-300]
 ];
 
-
-// ======================================
-// پیام‌های بازی
-// ======================================
-
-let messageTimer;
-
-function say(text){
- const el=document.getElementById("message");
-
- el.textContent=text;
- el.style.opacity=1;
-
- clearTimeout(messageTimer);
-
- messageTimer=setTimeout(()=>{
-  el.style.opacity=0;
- },1800);
-}
-
-
-// ======================================
-// تبدیل مختصات به نمای ایزومتریک
-// ======================================
+// ===================================
+// ابزارهای ترسیم
+// ===================================
 
 function project(x,y){
  return{
-  x:W/2+(x-player.x)*0.85-(y-player.y)*0.85,
-  y:H/2+(x-player.x)*0.42+(y-player.y)*0.42
+  x:W/2+(x-player.x)*.85-(y-player.y)*.85,
+  y:H/2+(x-player.x)*.42+(y-player.y)*.42
  };
 }
 
-
-// ======================================
-// رسم شکل‌های چندضلعی
-// ======================================
-
 function polygon(points,color,stroke){
  ctx.beginPath();
-
  points.forEach((p,i)=>{
-  if(i===0){
-   ctx.moveTo(p.x,p.y);
-  }else{
-   ctx.lineTo(p.x,p.y);
-  }
+  if(i===0)ctx.moveTo(p.x,p.y);
+  else ctx.lineTo(p.x,p.y);
  });
-
  ctx.closePath();
-
  ctx.fillStyle=color;
  ctx.fill();
-
  if(stroke){
   ctx.strokeStyle=stroke;
   ctx.stroke();
  }
 }
 
-
-// ======================================
-// رسم زمین لوزی‌شکل
-// ======================================
-
 function diamond(x,y,rx,ry,color){
  polygon([
-  {x:x,y:y-ry},
-  {x:x+rx,y:y},
-  {x:x,y:y+ry},
-  {x:x-rx,y:y}
+  {x,y:y-ry},
+  {x:x+rx,y},
+  {x,y:y+ry},
+  {x:x-rx,y}
  ],color);
 }
 
+function say(text){
+ const el=document.getElementById("message");
+ el.textContent=text;
+ el.style.opacity=1;
+ clearTimeout(messageTimer);
+ messageTimer=setTimeout(()=>el.style.opacity=0,1900);
+}
+
+// ===================================
+// زمین و نور محیط
+// ===================================
 
 function drawGround(){
-
- const colors=[
-  "#285849",
-  "#30634f",
-  "#285443",
-  "#35694f"
- ];
+ const colors=["#285849","#30634f","#285443","#35694f"];
 
  for(let x=-14;x<=14;x++){
-
   for(let y=-14;y<=14;y++){
-
    const p=project(x*70,y*70);
-
    const index=Math.abs(x*7+y*11)%4;
 
-   diamond(
-    p.x,
-    p.y,
-    34,
-    18,
-    colors[index]
-   );
+   diamond(p.x,p.y,35,19,colors[index]);
 
    ctx.strokeStyle="#477b60";
    ctx.lineWidth=.8;
-
    ctx.beginPath();
-   ctx.moveTo(p.x,p.y-17);
-   ctx.lineTo(p.x+33,p.y);
-   ctx.lineTo(p.x,p.y+17);
-   ctx.lineTo(p.x-33,p.y);
+   ctx.moveTo(p.x,p.y-18);
+   ctx.lineTo(p.x+34,p.y);
+   ctx.lineTo(p.x,p.y+18);
+   ctx.lineTo(p.x-34,p.y);
    ctx.closePath();
    ctx.stroke();
   }
  }
 }
 
-
-// ======================================
-// درخت کارتونی
-// ======================================
+// ===================================
+// درخت‌های کارتونی
+// ===================================
 
 function drawTree(x,y){
-
  const p=project(x,y);
 
- // سایه
  ctx.fillStyle="#173d35";
-
  ctx.beginPath();
- ctx.ellipse(
-  p.x+5,
-  p.y+12,
-  27,
-  11,
-  0,
-  0,
-  Math.PI*2
- );
+ ctx.ellipse(p.x+5,p.y+12,28,11,0,0,Math.PI*2);
  ctx.fill();
 
- // تنه
  ctx.fillStyle="#805638";
  ctx.fillRect(p.x-6,p.y-39,12,53);
 
  ctx.fillStyle="#b77b4d";
  ctx.fillRect(p.x-3,p.y-38,4,48);
 
- // برگ‌های اصلی
  ctx.fillStyle="#267454";
-
  ctx.beginPath();
  ctx.arc(p.x,p.y-57,29,0,Math.PI*2);
  ctx.fill();
 
- // لایه دوم
  ctx.fillStyle="#3e9b6c";
-
  ctx.beginPath();
  ctx.arc(p.x-13,p.y-64,19,0,Math.PI*2);
  ctx.fill();
 
- // نور روی برگ‌ها
  ctx.fillStyle="#78d38c";
-
  ctx.beginPath();
  ctx.arc(p.x-10,p.y-72,10,0,Math.PI*2);
  ctx.fill();
 
  ctx.fillStyle="#a0e8a0";
-
  ctx.beginPath();
  ctx.arc(p.x+15,p.y-51,7,0,Math.PI*2);
  ctx.fill();
 }
 
-
-// ======================================
+// ===================================
 // دریاچه
-// ======================================
+// ===================================
 
 function drawLake(){
-
  const p=project(160,160);
 
  ctx.fillStyle="#176e8c";
-
  ctx.beginPath();
- ctx.ellipse(
-  p.x,
-  p.y,
-  76,
-  31,
-  .2,
-  0,
-  Math.PI*2
- );
+ ctx.ellipse(p.x,p.y,76,31,.2,0,Math.PI*2);
  ctx.fill();
 
  ctx.strokeStyle="#62d7e6";
  ctx.lineWidth=3;
-
  ctx.beginPath();
- ctx.ellipse(
-  p.x,
-  p.y,
-  57,
-  19,
-  .2,
-  0,
-  Math.PI*2
- );
+ ctx.ellipse(p.x,p.y,57,19,.2,0,Math.PI*2);
  ctx.stroke();
 
+ const wave=Math.sin(gameTime*2)*5;
  ctx.strokeStyle="#b2faff";
  ctx.lineWidth=1.5;
-
  ctx.beginPath();
- ctx.ellipse(
-  p.x-12,
-  p.y-3,
-  20,
-  5,
-  .2,
-  0,
-  Math.PI*2
- );
+ ctx.ellipse(p.x-12,p.y-3,20+wave,5,.2,0,Math.PI*2);
  ctx.stroke();
 }
 
-
-// ======================================
+// ===================================
 // سفینه سقوط کرده
-// ======================================
+// ===================================
 
 function drawShip(){
-
  const p=project(-70,-30);
-
  ctx.save();
  ctx.translate(p.x,p.y);
  ctx.rotate(-.18);
 
- // سایه
  ctx.fillStyle="#102b30";
-
  ctx.beginPath();
  ctx.ellipse(5,18,65,17,0,0,Math.PI*2);
  ctx.fill();
 
- // بدنه
  ctx.fillStyle="#aebbc4";
-
  ctx.beginPath();
  ctx.ellipse(0,0,62,27,0,0,Math.PI*2);
  ctx.fill();
 
- // پنجره
  ctx.fillStyle="#557c91";
-
  ctx.beginPath();
  ctx.ellipse(0,-4,27,15,0,0,Math.PI*2);
  ctx.fill();
 
- // بخش آسیب‌دیده
  ctx.fillStyle="#f0a65a";
  ctx.fillRect(-55,12,24,7);
 
- // نور سفینه
  ctx.fillStyle="#e3f5fa";
  ctx.fillRect(18,-7,13,6);
 
  ctx.restore();
 }
 
-
-// ======================================
-// رسم کریستال
-// ======================================
+// ===================================
+// کریستال درخشان
+// ===================================
 
 function drawCrystal(p){
+ const pulse=1+Math.sin(gameTime*3+p.x*.02)*.08;
 
- // هاله نور
  const glow=ctx.createRadialGradient(
-  p.x,p.y,2,
-  p.x,p.y,29
+  p.x,p.y,2,p.x,p.y,35*pulse
  );
-
  glow.addColorStop(0,"#65faff88");
  glow.addColorStop(1,"#65faff00");
 
  ctx.fillStyle=glow;
-
  ctx.beginPath();
- ctx.arc(p.x,p.y,29,0,Math.PI*2);
+ ctx.arc(p.x,p.y,35*pulse,0,Math.PI*2);
  ctx.fill();
 
- // سایه کریستال
  diamond(p.x,p.y+8,17,9,"#174b57");
 
- // کریستال اصلی
  polygon([
   {x:p.x,y:p.y-29},
   {x:p.x+13,y:p.y-8},
@@ -615,7 +377,6 @@ function drawCrystal(p){
   {x:p.x-13,y:p.y-8}
  ],"#39dce9","#c4ffff");
 
- // انعکاس نور
  polygon([
   {x:p.x,y:p.y-25},
   {x:p.x-3,y:p.y-8},
@@ -624,208 +385,209 @@ function drawCrystal(p){
  ],"#c8ffff");
 }
 
-
-// ======================================
-// رسم منابع
-// ======================================
+// ===================================
+// منابع بازی
+// ===================================
 
 function drawObject(o){
-
  if(o.taken)return;
-
  const p=project(o.x,o.y);
 
  if(o.type==="crystal"){
-
   drawCrystal(p);
-
- }else if(o.type==="stone"){
-
-  diamond(
-   p.x,
-   p.y,
-   17,
-   10,
-   "#9babb2"
-  );
-
+ }
+ else if(o.type==="stone"){
+  diamond(p.x,p.y,17,10,"#9babb2");
   ctx.fillStyle="#d5e0e2";
   ctx.fillRect(p.x-5,p.y-7,8,4);
-
- }else if(o.type==="plant"){
+ }
+ else{
+  const sway=Math.sin(gameTime*2+o.x)*2;
 
   ctx.strokeStyle="#9be77a";
   ctx.lineWidth=4;
-
   ctx.beginPath();
   ctx.moveTo(p.x,p.y+8);
-  ctx.lineTo(p.x-4,p.y-13);
+  ctx.lineTo(p.x-4+sway,p.y-13);
   ctx.stroke();
 
   ctx.fillStyle="#76c96b";
-
   ctx.beginPath();
-  ctx.ellipse(
-   p.x-12,
-   p.y-9,
-   10,
-   5,
-   -.5,
-   0,
-   Math.PI*2
-  );
+  ctx.ellipse(p.x-12+sway,p.y-9,10,5,-.5,0,Math.PI*2);
   ctx.fill();
 
   ctx.beginPath();
-  ctx.ellipse(
-   p.x+8,
-   p.y-15,
-   10,
-   5,
-   .5,
-   0,
-   Math.PI*2
-  );
+  ctx.ellipse(p.x+8+sway,p.y-15,10,5,.5,0,Math.PI*2);
   ctx.fill();
  }
 }
 
-
-// ======================================
-// رسم شخصیت Alex
-// ======================================
+// ===================================
+// انیمیشن شخصیت Alex
+// ===================================
 
 function drawPlayer(){
-
  const p=project(player.x,player.y);
 
- // سایه
- ctx.fillStyle="#092b2c";
+ const walk=player.moving?Math.sin(gameTime*13):0;
+ const bob=player.moving?Math.abs(Math.sin(gameTime*13))*3:
+  Math.sin(gameTime*2)*1.2;
 
+ const legSwing=player.moving?walk*5:0;
+ const armSwing=player.moving?-walk*4:0;
+
+ ctx.save();
+ ctx.translate(p.x,p.y-bob);
+
+ // سایه
+ ctx.fillStyle="#092b2c88";
  ctx.beginPath();
- ctx.ellipse(
-  p.x,
-  p.y+12,
-  19,
-  8,
-  0,
-  0,
-  Math.PI*2
- );
+ ctx.ellipse(p.x-p.x,p.y-p.y+12,19,8,0,0,Math.PI*2);
  ctx.fill();
 
  // کوله پشتی
  ctx.fillStyle="#273e50";
- ctx.fillRect(p.x+9,p.y-22,10,27);
-
+ ctx.fillRect(9,-22,10,27);
  ctx.fillStyle="#42c9c4";
- ctx.fillRect(p.x+12,p.y-17,5,10);
+ ctx.fillRect(12,-17,5,10);
+ ctx.fillStyle="#b8ffff";
+ ctx.fillRect(13,-15,3,3);
 
- // پاها
+ // پاها با انیمیشن
+ ctx.save();
+ ctx.translate(-5,-2);
+ ctx.rotate(legSwing*.035);
  ctx.fillStyle="#263b4d";
- ctx.fillRect(p.x-10,p.y-2,8,17);
- ctx.fillRect(p.x+3,p.y-2,8,17);
-
- // کفش
+ ctx.fillRect(-4,0,8,17);
  ctx.fillStyle="#182c3a";
- ctx.fillRect(p.x-12,p.y+12,10,5);
- ctx.fillRect(p.x+2,p.y+12,11,5);
+ ctx.fillRect(-6,12,11,5);
+ ctx.restore();
+
+ ctx.save();
+ ctx.translate(5,-2);
+ ctx.rotate(-legSwing*.035);
+ ctx.fillStyle="#263b4d";
+ ctx.fillRect(-4,0,8,17);
+ ctx.fillStyle="#182c3a";
+ ctx.fillRect(-5,12,11,5);
+ ctx.restore();
+
+ // دست‌ها
+ ctx.save();
+ ctx.translate(-14,-18);
+ ctx.rotate(armSwing*.035);
+ ctx.fillStyle="#d9e9e7";
+ ctx.fillRect(-5,0,6,20);
+ ctx.fillStyle="#4c7787";
+ ctx.fillRect(-5,16,7,6);
+ ctx.restore();
+
+ ctx.save();
+ ctx.translate(14,-18);
+ ctx.rotate(-armSwing*.035);
+ ctx.fillStyle="#d9e9e7";
+ ctx.fillRect(-1,0,6,20);
+ ctx.fillStyle="#4c7787";
+ ctx.fillRect(-1,16,7,6);
+ ctx.restore();
 
  // لباس اصلی
  ctx.fillStyle="#eaf3ef";
-
  ctx.beginPath();
- ctx.roundRect(
-  p.x-14,
-  p.y-25,
-  28,
-  29,
-  6
- );
+ ctx.roundRect(-14,-25,28,29,6);
  ctx.fill();
 
- // خطوط لباس
+ // جزئیات لباس
  ctx.fillStyle="#36c9c0";
- ctx.fillRect(p.x-4,p.y-21,8,19);
+ ctx.fillRect(-4,-21,8,19);
 
- // دست‌ها
- ctx.fillStyle="#d9e9e7";
- ctx.fillRect(p.x-19,p.y-19,6,20);
- ctx.fillRect(p.x+13,p.y-19,6,20);
+ ctx.fillStyle="#f4d77b";
+ ctx.fillRect(-3,-14,6,4);
 
- // دستکش‌ها
- ctx.fillStyle="#4c7787";
- ctx.fillRect(p.x-19,p.y-2,6,6);
- ctx.fillRect(p.x+13,p.y-2,6,6);
+ ctx.fillStyle="#4b7580";
+ ctx.fillRect(-12,-7,4,6);
+ ctx.fillRect(8,-7,4,6);
 
- // کلاه فضایی
+ // کلاه
  ctx.fillStyle="#e9f5f3";
-
  ctx.beginPath();
- ctx.arc(p.x,p.y-32,15,0,Math.PI*2);
+ ctx.arc(0,-32,15,0,Math.PI*2);
  ctx.fill();
 
  // شیشه کلاه
  ctx.fillStyle="#54cbd8";
-
  ctx.beginPath();
- ctx.ellipse(
-  p.x,
-  p.y-33,
-  11,
-  8,
-  0,
-  0,
-  Math.PI*2
- );
+ ctx.ellipse(0,-33,11,8,0,0,Math.PI*2);
  ctx.fill();
 
- // انعکاس نور
+ // انعکاس کلاه
  ctx.fillStyle="#c6ffff";
-
  ctx.beginPath();
- ctx.ellipse(
-  p.x-4,
-  p.y-37,
-  4,
-  2,
-  -.5,
-  0,
-  Math.PI*2
- );
+ ctx.ellipse(-4,-37,4,2,-.5,0,Math.PI*2);
  ctx.fill();
 
- // نشان روی لباس
- ctx.fillStyle="#f4d77b";
- ctx.fillRect(p.x-3,p.y-14,6,4);
+ ctx.restore();
 }
 
+// ===================================
+// ذرات نور و جمع‌آوری
+// ===================================
 
-// ======================================
-// رسم محیط بازی
-// ======================================
+function createParticles(x,y){
+ for(let i=0;i<14;i++){
+  particles.push({
+   x:x,y:y,
+   vx:(Math.random()-.5)*2.8,
+   vy:(Math.random()-.5)*2.8,
+   life:1,
+   size:2+Math.random()*3
+  });
+ }
+}
 
-function render(){
+function drawParticles(dt){
+ for(let i=particles.length-1;i>=0;i--){
+  const a=particles[i];
+  a.x+=a.vx*dt*60;
+  a.y+=a.vy*dt*60;
+  a.life-=dt*1.5;
+
+  if(a.life<=0){
+   particles.splice(i,1);
+   continue;
+  }
+
+  ctx.globalAlpha=a.life;
+  ctx.fillStyle="#7af8ed";
+  ctx.beginPath();
+  ctx.arc(a.x,a.y,a.size,0,Math.PI*2);
+  ctx.fill();
+ }
+ ctx.globalAlpha=1;
+}
+
+// ===================================
+// رندر بازی
+// ===================================
+
+function render(timestamp){
+ const dt=Math.min((timestamp-lastTime)/1000||0,.04);
+ lastTime=timestamp;
+ gameTime+=dt;
 
  ctx.clearRect(0,0,W,H);
 
  const bg=ctx.createLinearGradient(0,0,0,H);
-
  bg.addColorStop(0,"#173e4b");
  bg.addColorStop(1,"#102c32");
-
  ctx.fillStyle=bg;
  ctx.fillRect(0,0,W,H);
 
  drawGround();
-
  drawLake();
-
  drawShip();
 
- trees.forEach(t=>{
-  drawTree(t[0],t[1]);
- });
+ trees.forEach(t=>drawTree(t[0],t[1]));
 
  objects
   .slice()
@@ -833,132 +595,79 @@ function render(){
   .forEach(drawObject);
 
  drawPlayer();
+ drawParticles(dt);
 
  requestAnimationFrame(render);
 }
+requestAnimationFrame(render);
 
-render();
-
-
-// ======================================
-// کنترل حرکت
-// ======================================
-
-const keys={};
-
-const pressed={
- up:false,
- down:false,
- left:false,
- right:false
-};
-
-
-// ======================================
-// حرکت ایزومتریک صحیح
-// ======================================
+// ===================================
+// حرکت ایزومتریک
+// ===================================
 
 function update(){
+ let dx=0,dy=0;
 
- let dx=0;
- let dy=0;
-
- // بالا: چپ و بالا
+ // بالا
  if(pressed.up||keys.ArrowUp||keys.w){
-  dx-=1;
-  dy-=1;
+  dx-=1;dy-=1;
  }
 
- // پایین: راست و پایین
+ // پایین
  if(pressed.down||keys.ArrowDown||keys.s){
-  dx+=1;
-  dy+=1;
+  dx+=1;dy+=1;
  }
 
- // چپ: چپ و پایین
+ // چپ
  if(pressed.left||keys.ArrowLeft||keys.a){
-  dx-=1;
-  dy+=1;
+  dx-=1;dy+=1;
  }
 
- // راست: راست و بالا
+ // راست
  if(pressed.right||keys.ArrowRight||keys.d){
-  dx+=1;
-  dy-=1;
+  dx+=1;dy-=1;
  }
 
- if(dx!==0||dy!==0){
+ player.moving=dx!==0||dy!==0;
 
+ if(player.moving){
   const length=Math.hypot(dx,dy);
-
   player.x+=dx/length*player.speed;
   player.y+=dy/length*player.speed;
-
-  player.x=Math.max(
-   -380,
-   Math.min(380,player.x)
-  );
-
-  player.y=Math.max(
-   -380,
-   Math.min(380,player.y)
-  );
  }
+
+ player.x=Math.max(-380,Math.min(380,player.x));
+ player.y=Math.max(-380,Math.min(380,player.y));
 
  requestAnimationFrame(update);
 }
-
 update();
 
+// ===================================
+// صفحه‌کلید
+// ===================================
 
-// ======================================
-// صفحه کلید
-// ======================================
-
-window.addEventListener("keydown",e=>{
-
- const key=e.key.length===1?
-  e.key.toLowerCase():e.key;
-
- if([
-  "ArrowUp",
-  "ArrowDown",
-  "ArrowLeft",
-  "ArrowRight",
-  " "
- ].includes(key)){
-  e.preventDefault();
- }
-
+addEventListener("keydown",e=>{
+ const key=e.key.length===1?e.key.toLowerCase():e.key;
  keys[key]=true;
 });
 
-window.addEventListener("keyup",e=>{
-
- const key=e.key.length===1?
-  e.key.toLowerCase():e.key;
-
+addEventListener("keyup",e=>{
+ const key=e.key.length===1?e.key.toLowerCase():e.key;
  keys[key]=false;
 });
 
-
-// ======================================
-// کنترل لمسی گوشی
-// ======================================
+// ===================================
+// کنترل لمسی
+// ===================================
 
 function bindButton(id,direction){
-
  const el=document.getElementById(id);
 
  el.addEventListener("pointerdown",e=>{
-
   e.preventDefault();
-
   pressed[direction]=true;
-
-  try{
-   el.setPointerCapture(e.pointerId);
-  }catch(err){}
+  try{el.setPointerCapture(e.pointerId)}catch(err){}
  });
 
  function release(){
@@ -968,7 +677,6 @@ function bindButton(id,direction){
  el.addEventListener("pointerup",release);
  el.addEventListener("pointercancel",release);
  el.addEventListener("lostpointercapture",release);
-
 }
 
 bindButton("up","up");
@@ -976,54 +684,33 @@ bindButton("down","down");
 bindButton("left","left");
 bindButton("right","right");
 
-window.addEventListener("blur",()=>{
+addEventListener("blur",()=>{
  Object.keys(pressed).forEach(k=>pressed[k]=false);
- keys.ArrowUp=false;
- keys.ArrowDown=false;
- keys.ArrowLeft=false;
- keys.ArrowRight=false;
- keys.w=false;
- keys.a=false;
- keys.s=false;
- keys.d=false;
+ Object.keys(keys).forEach(k=>keys[k]=false);
 });
 
-
-// ======================================
-// به‌روزرسانی شمارنده منابع
-// ======================================
+// ===================================
+// شمارنده منابع
+// ===================================
 
 function updateHUD(){
-
- document.getElementById("crystals").textContent=
-  inventory.crystals;
-
- document.getElementById("stones").textContent=
-  inventory.stones;
-
- document.getElementById("plants").textContent=
-  inventory.plants;
+ document.getElementById("crystals").textContent=inventory.crystals;
+ document.getElementById("stones").textContent=inventory.stones;
+ document.getElementById("plants").textContent=inventory.plants;
 }
 
-
-// ======================================
+// ===================================
 // جمع‌آوری منابع
-// ======================================
+// ===================================
 
 document.getElementById("collect").onclick=()=>{
-
  let nearest=null;
  let min=Infinity;
 
  for(const o of objects){
-
   if(o.taken)continue;
 
-  const d=Math.hypot(
-   o.x-player.x,
-   o.y-player.y
-  );
-
+  const d=Math.hypot(o.x-player.x,o.y-player.y);
   if(d<min){
    min=d;
    nearest=o;
@@ -1031,84 +718,48 @@ document.getElementById("collect").onclick=()=>{
  }
 
  if(nearest&&min<55){
-
   nearest.taken=true;
 
-  if(nearest.type==="crystal"){
-   inventory.crystals++;
-  }
+  if(nearest.type==="crystal")inventory.crystals++;
+  if(nearest.type==="stone")inventory.stones++;
+  if(nearest.type==="plant")inventory.plants++;
 
-  if(nearest.type==="stone"){
-   inventory.stones++;
-  }
-
-  if(nearest.type==="plant"){
-   inventory.plants++;
-  }
-
+  const p=project(nearest.x,nearest.y);
+  createParticles(p.x,p.y);
   updateHUD();
-
   say("منبع با موفقیت جمع‌آوری شد!");
-
   saveGame(false);
-
  }else{
-
   say("به یک منبع نزدیک‌تر شو!");
-
  }
 };
 
-
-// ======================================
+// ===================================
 // ذخیره بازی
-// ======================================
+// ===================================
 
 function saveGame(showMessage=true){
-
  const data={
-
-  player:{
-   x:player.x,
-   y:player.y
-  },
-
+  player:{x:player.x,y:player.y},
   inventory:inventory,
-
   taken:objects.map(o=>o.taken)
-
  };
 
  try{
-
-  localStorage.setItem(
-   "beyondEarthSave",
-   JSON.stringify(data)
-  );
-
-  if(showMessage){
-   say("بازی با موفقیت ذخیره شد!");
-  }
-
+  localStorage.setItem("beyondEarthSave",JSON.stringify(data));
+  if(showMessage)say("بازی با موفقیت ذخیره شد!");
  }catch(e){
-
   say("ذخیره بازی انجام نشد!");
-
  }
 }
 
-
-// ======================================
+// ===================================
 // بارگذاری بازی
-// ======================================
+// ===================================
 
 function loadGame(){
-
  try{
-
-  const saved=localStorage.getItem(
-   "beyondEarthSave"
-  );
+  const saved=localStorage.getItem("beyondEarthSave");
 
   if(!saved){
    updateHUD();
@@ -1123,58 +774,27 @@ function loadGame(){
   }
 
   if(data.inventory){
-
-   inventory.crystals=
-    Number(data.inventory.crystals)||0;
-
-   inventory.stones=
-    Number(data.inventory.stones)||0;
-
-   inventory.plants=
-    Number(data.inventory.plants)||0;
-
+   inventory.crystals=Number(data.inventory.crystals)||0;
+   inventory.stones=Number(data.inventory.stones)||0;
+   inventory.plants=Number(data.inventory.plants)||0;
   }
 
   if(Array.isArray(data.taken)){
-
-   data.taken.forEach((value,index)=>{
-
-    if(objects[index]){
-     objects[index].taken=Boolean(value);
-    }
-
+   data.taken.forEach((v,i)=>{
+    if(objects[i])objects[i].taken=Boolean(v);
    });
-
   }
 
   updateHUD();
-
  }catch(e){
-
-  console.log("Save loading error:",e);
-
   updateHUD();
-
  }
 }
 
-
-// ======================================
-// دکمه ذخیره
-// ======================================
-
-document.getElementById("save").onclick=()=>{
- saveGame(true);
-};
-
-
-// ======================================
-// شروع بازی
-// ======================================
+document.getElementById("save").onclick=()=>saveGame(true);
 
 loadGame();
 
 </script>
-
 </body>
 </html>
