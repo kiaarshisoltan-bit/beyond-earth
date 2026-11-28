@@ -1,444 +1,1015 @@
 
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>BEYOND EARTH 3D</title>
+
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#102d39;color:white;font-family:Tahoma;touch-action:none}
+html,body{
+ margin:0;width:100%;height:100%;overflow:hidden;
+ background:#102d39;color:white;font-family:Tahoma;
+ touch-action:none
+}
 canvas{display:block}
-#hud{position:fixed;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;z-index:3}
-.panel{background:#092838dd;border:1px solid #65e5dc;border-radius:14px;padding:9px 12px;font-size:12px;line-height:1.8;box-shadow:0 4px 15px #0005}
+#hud{
+ position:fixed;top:10px;left:10px;right:10px;
+ display:flex;justify-content:space-between;gap:8px;
+ pointer-events:none;z-index:3
+}
+.panel{
+ background:#092838eF;border:1px solid #72eee2;
+ border-radius:16px;padding:10px 12px;
+ font-size:12px;line-height:1.9;
+ box-shadow:0 5px 20px #0005
+}
 #resources{direction:ltr;white-space:nowrap}
-#message{position:fixed;top:105px;left:50%;transform:translateX(-50%);background:#092838ed;border:1px solid #65e5dc;border-radius:12px;padding:10px 14px;font-size:12px;opacity:0;transition:.2s;z-index:5;pointer-events:none;text-align:center}
-#controls{position:fixed;left:14px;bottom:18px;display:grid;grid-template-columns:58px 58px 58px;grid-template-rows:58px 58px;gap:5px;z-index:4;direction:ltr}
-.control{border:1px solid #a5f5ee;background:#092e42cc;color:white;border-radius:15px;font-size:23px;touch-action:none}
+#message{
+ position:fixed;top:105px;left:50%;
+ transform:translateX(-50%);
+ background:#092838ed;border:1px solid #72eee2;
+ border-radius:12px;padding:10px 14px;
+ font-size:12px;opacity:0;transition:.2s;
+ z-index:5;pointer-events:none;text-align:center
+}
+#controls{
+ position:fixed;left:14px;bottom:20px;
+ display:grid;grid-template-columns:58px 58px 58px;
+ grid-template-rows:58px 58px;gap:5px;
+ z-index:4;direction:ltr
+}
+.control{
+ border:1px solid #a5f5ee;
+ background:#092e42dd;color:white;
+ border-radius:16px;font-size:23px;
+ touch-action:none
+}
 #up{grid-column:2;grid-row:1}
 #left{grid-column:1;grid-row:2}
 #down{grid-column:2;grid-row:2}
 #right{grid-column:3;grid-row:2}
-#actions{position:fixed;right:14px;bottom:24px;display:flex;flex-direction:column;gap:10px;z-index:4}
-.action{width:78px;height:78px;border-radius:50%;border:1px solid #ffe39a;background:#70551de8;color:white;font-size:13px;touch-action:manipulation}
-#hint{position:fixed;bottom:5px;left:110px;right:110px;text-align:center;font-size:10px;color:#e0f4ef;pointer-events:none;z-index:3}
-#loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#071b25;z-index:10;text-align:center;padding:25px;font-size:14px;line-height:2}
+#actions{
+ position:fixed;right:14px;bottom:25px;
+ display:flex;flex-direction:column;gap:12px;z-index:4
+}
+.action{
+ width:78px;height:78px;border-radius:50%;
+ border:1px solid #ffe39a;background:#70551deF;
+ color:white;font-size:13px;touch-action:manipulation
+}
+#hint{
+ position:fixed;bottom:5px;left:110px;right:110px;
+ text-align:center;font-size:10px;color:#e0f4ef;
+ pointer-events:none;z-index:3
+}
+#loading{
+ position:fixed;inset:0;display:flex;
+ align-items:center;justify-content:center;
+ background:#071b25;z-index:10;text-align:center;
+ padding:25px;font-size:14px;line-height:2
+}
 @media(max-width:390px){
-#controls{transform:scale(.9);transform-origin:bottom left}
-#actions{transform:scale(.9);transform-origin:bottom right}
-.panel{padding:7px 9px}
+ #controls{transform:scale(.9);transform-origin:bottom left}
+ #actions{transform:scale(.9);transform-origin:bottom right}
+ .panel{padding:7px 9px}
 }
 </style>
 </head>
+
 <body>
-<div id="loading">🚀 در حال ساخت دنیای سه‌بعدی AURELIA...<br>لطفاً چند لحظه صبر کن.</div>
+
+<div id="loading">🚀 در حال آماده‌سازی سیاره AURELIA...</div>
+
 <div id="hud">
-<div class="panel">🚀 <b>BEYOND EARTH 3D</b><br>جنگل کریستالی · AURELIA</div>
-<div class="panel" id="resources">💎 <b id="crystals">0</b>　🪨 <b id="stones">0</b>　🌿 <b id="plants">0</b></div>
+ <div class="panel">
+  🚀 <b>BEYOND EARTH 3D</b><br>
+  جنگل کریستالی · AURELIA
+ </div>
+ <div class="panel" id="resources">
+  💎 <b id="crystals">0</b>
+  🪨 <b id="stones">0</b>
+  🌿 <b id="plants">0</b>
+ </div>
 </div>
+
 <div id="message"></div>
+
 <div id="controls">
-<button class="control" id="up">▲</button>
-<button class="control" id="left">◀</button>
-<button class="control" id="down">▼</button>
-<button class="control" id="right">▶</button>
+ <button class="control" id="up">▲</button>
+ <button class="control" id="left">◀</button>
+ <button class="control" id="down">▼</button>
+ <button class="control" id="right">▶</button>
 </div>
+
 <div id="actions">
-<button class="action" id="collect">جمع‌آوری</button>
-<button class="action" id="save">ذخیره</button>
+ <button class="action" id="collect">جمع‌آوری</button>
+ <button class="action" id="save">ذخیره</button>
 </div>
-<div id="hint">با دکمه‌ها حرکت کن؛ دوربین پشت Alex حرکت می‌کند.</div>
+
+<div id="hint">با دکمه‌ها حرکت کن و منابع سیاره را جمع‌آوری کن.</div>
 
 <script type="importmap">
-{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
+{
+ "imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+ }
+}
 </script>
+
 <script type="module">
 import * as THREE from "three";
 
 const $=id=>document.getElementById(id);
 const loading=$("loading");
-let msgTimer;
+
+let messageTimer;
 
 function say(t){
-$("message").textContent=t;
-$("message").style.opacity=1;
-clearTimeout(msgTimer);
-msgTimer=setTimeout(()=>$("message").style.opacity=0,2000);
+ $("message").textContent=t;
+ $("message").style.opacity=1;
+ clearTimeout(messageTimer);
+ messageTimer=setTimeout(()=>{
+  $("message").style.opacity=0;
+ },2200);
 }
 
 try{
-const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x9bd9d1);
-scene.fog=new THREE.Fog(0x9bd9d1,35,100);
 
-const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,180);
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
+// -----------------------------
+// تنظیمات اصلی بازی
+// -----------------------------
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x9bded7);
+scene.fog=new THREE.Fog(0x9bded7,45,115);
+
+const camera=new THREE.PerspectiveCamera(
+ 60,innerWidth/innerHeight,.1,200
+);
+
+const renderer=new THREE.WebGLRenderer({
+ antialias:true,
+ powerPreference:"high-performance"
+});
+
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.15;
+
 document.body.insertBefore(renderer.domElement,$("hud"));
 
-scene.add(new THREE.HemisphereLight(0xd9ffff,0x315345,2));
+scene.add(new THREE.HemisphereLight(0xdfffff,0x315345,2));
 
-const sun=new THREE.DirectionalLight(0xfff1cf,2.5);
+const sun=new THREE.DirectionalLight(0xfff1cf,2.4);
 sun.position.set(-18,30,15);
 sun.castShadow=true;
 sun.shadow.mapSize.set(1024,1024);
-sun.shadow.camera.left=-35;
-sun.shadow.camera.right=35;
-sun.shadow.camera.top=35;
-sun.shadow.camera.bottom=-35;
+sun.shadow.camera.left=-40;
+sun.shadow.camera.right=40;
+sun.shadow.camera.top=40;
+sun.shadow.camera.bottom=-40;
 scene.add(sun);
 
-const M=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+// -----------------------------
+// ابزار ساخت اشیا
+// -----------------------------
 
-function mesh(parent,geo,material,x,y,z,sx=1,sy=1,sz=1){
-const o=new THREE.Mesh(geo,material);
-o.position.set(x,y,z);
-o.scale.set(sx,sy,sz);
-o.castShadow=true;
-o.receiveShadow=true;
-parent.add(o);
-return o;
+function mat(color,roughness=.8,metalness=0){
+ return new THREE.MeshStandardMaterial({
+  color,roughness,metalness
+ });
 }
 
-const ground=mesh(scene,new THREE.PlaneGeometry(150,150),M(0x285b4b),0,-.04,0);
+function makeMesh(parent,geometry,material,x,y,z,sx=1,sy=1,sz=1){
+ const o=new THREE.Mesh(geometry,material);
+ o.position.set(x,y,z);
+ o.scale.set(sx,sy,sz);
+ o.castShadow=true;
+ o.receiveShadow=true;
+ parent.add(o);
+ return o;
+}
+
+// -----------------------------
+// زمین و محیط
+// -----------------------------
+
+const ground=makeMesh(
+ scene,
+ new THREE.PlaneGeometry(150,150),
+ mat(0x28694f),
+ 0,-.05,0
+);
+
 ground.rotation.x=-Math.PI/2;
 
-for(let i=0;i<85;i++){
-const p=mesh(scene,new THREE.CircleGeometry(THREE.MathUtils.randFloat(1,3),12),M(i%2?0x34735a:0x397c60),THREE.MathUtils.randFloatSpread(105),.005,THREE.MathUtils.randFloatSpread(105));
-p.rotation.x=-Math.PI/2;
+const grassColors=[
+ 0x347e5c,0x3b8962,0x438d65,0x286c54
+];
+
+for(let i=0;i<230;i++){
+ const x=THREE.MathUtils.randFloatSpread(110);
+ const z=THREE.MathUtils.randFloatSpread(110);
+
+ const patch=makeMesh(
+  scene,
+  new THREE.CircleGeometry(THREE.MathUtils.randFloat(.3,1.2),8),
+  mat(grassColors[i%grassColors.length]),
+  x,.005,z
+ );
+
+ patch.rotation.x=-Math.PI/2;
 }
 
-const lake=mesh(scene,new THREE.CircleGeometry(7,48),M(0x1d9bb5,.22,.2),11,.025,-5);
-lake.rotation.x=-Math.PI/2;
-lake.scale.set(1.45,.72,1);
+// گل‌های کوچک رنگی
+for(let i=0;i<85;i++){
+ const x=THREE.MathUtils.randFloatSpread(75);
+ const z=THREE.MathUtils.randFloatSpread(75);
 
-const ring=mesh(scene,new THREE.TorusGeometry(7,.16,8,64),M(0x7be9e9,.3,.2),11,.06,-5);
-ring.rotation.x=Math.PI/2;
-ring.scale.set(1.45,.72,1);
+ if(Math.hypot(x,z)<5)continue;
+
+ const flower=makeMesh(
+  scene,
+  new THREE.SphereGeometry(.09,8,8),
+  mat(i%2?0x9cf2bd:0xb2eaff),
+  x,.12,z,
+  1,.65,1
+ );
+}
+
+// -----------------------------
+// دریاچه
+// -----------------------------
+
+const lake=makeMesh(
+ scene,
+ new THREE.CircleGeometry(7,48),
+ new THREE.MeshStandardMaterial({
+  color:0x159fba,
+  roughness:.2,
+  metalness:.2
+ }),
+ 12,.02,-7
+);
+
+lake.rotation.x=-Math.PI/2;
+lake.scale.set(1.5,.8,1);
+
+const lakeRing=makeMesh(
+ scene,
+ new THREE.TorusGeometry(7,.18,8,64),
+ mat(0x8cefff,.25,.2),
+ 12,.06,-7
+);
+
+lakeRing.rotation.x=Math.PI/2;
+lakeRing.scale.set(1.5,.8,1);
+
+// -----------------------------
+// درختان
+// -----------------------------
+
+function createTree(x,z,size=1){
+
+ const g=new THREE.Group();
+ g.position.set(x,0,z);
+ g.scale.setScalar(size);
+ scene.add(g);
+
+ makeMesh(
+  g,new THREE.CylinderGeometry(.22,.32,2.5,8),
+  mat(0x855437),0,1.25,0
+ );
+
+ const leaves=[
+  [0,3.1,0,1.15],
+  [.65,2.8,.1,.85],
+  [-.65,2.8,.1,.85],
+  [0,3.8,-.1,.72]
+ ];
+
+ leaves.forEach((p,i)=>{
+  makeMesh(
+   g,
+   new THREE.IcosahedronGeometry(p[3],2),
+   mat([0x26885e,0x36a975,0x54bd82,0x8be1a0][i]),
+   p[0],p[1],p[2]
+  );
+ });
+
+ return g;
+}
+
+for(let i=0;i<55;i++){
+ const x=THREE.MathUtils.randFloatSpread(85);
+ const z=THREE.MathUtils.randFloatSpread(85);
+
+ if(Math.hypot(x,z)<9)continue;
+ if(Math.abs(x-12)<12 && Math.abs(z+7)<10)continue;
+
+ createTree(
+  x,z,
+  THREE.MathUtils.randFloat(.7,1.35)
+ );
+}
+
+// -----------------------------
+// سفینه سقوط کرده
+// -----------------------------
 
 const ship=new THREE.Group();
-ship.position.set(-11,0,-8);
-ship.rotation.y=-.35;
+ship.position.set(-12,0,-10);
+ship.rotation.y=-.4;
 scene.add(ship);
 
-const hull=mesh(ship,new THREE.CapsuleGeometry(1.2,.9,5,10),M(0xb9cbd0,.4,.35),0,1.15,0,1,1,.72);
+const metal=mat(0xb9cbd0,.4,.35);
+
+const hull=makeMesh(
+ ship,new THREE.CapsuleGeometry(1.2,.9,5,10),
+ metal,0,1.15,0,1,1,.72
+);
+
 hull.rotation.z=Math.PI/2;
-mesh(ship,new THREE.SphereGeometry(.72,16,12),M(0x54d5e8,.2,.3),.1,1.55,0,1,.48,.8);
-const fin=mesh(ship,new THREE.BoxGeometry(1.5,.13,2.7),M(0xe4a35c),-1.4,.8,0);
-fin.rotation.z=.25;
 
-function tree(x,z,s=1,v=0){
-const g=new THREE.Group();
-g.position.set(x,0,z);
-g.scale.setScalar(s);
-scene.add(g);
-mesh(g,new THREE.CylinderGeometry(.22,.34,2.3,7),M(0x865739),0,1.15,0);
-const colors=v?[0x2d9369,0x49b77b,0x8cdda0]:[0x27865f,0x39a873,0x8be09b];
-[[0,3,0,1.25],[.75,2.75,.1,.83],[-.7,2.65,.12,.78],[.05,3.75,-.1,.72]].forEach((a,i)=>mesh(g,new THREE.IcosahedronGeometry(a[3],1),M(colors[i%3]),a[0],a[1],a[2]));
-}
+makeMesh(
+ ship,new THREE.SphereGeometry(.72,20,16),
+ mat(0x54d5e8,.2,.3),
+ .1,1.55,0,1,.48,.8
+);
 
-for(let i=0;i<48;i++){
-let x=THREE.MathUtils.randFloatSpread(78);
-let z=THREE.MathUtils.randFloatSpread(78);
-if(Math.hypot(x,z)<8||(Math.abs(x-11)<10&&Math.abs(z+5)<8))continue;
-tree(x,z,THREE.MathUtils.randFloat(.75,1.35),i%2);
-}
+const wing=makeMesh(
+ ship,new THREE.BoxGeometry(1.5,.13,2.7),
+ mat(0xe4a35c),
+ -1.4,.8,0
+);
 
-for(let i=0;i<32;i++){
-let x=THREE.MathUtils.randFloatSpread(65);
-let z=THREE.MathUtils.randFloatSpread(65);
-if(Math.hypot(x,z)<5)continue;
-let r=mesh(scene,new THREE.DodecahedronGeometry(THREE.MathUtils.randFloat(.25,.65)),M(0x788b8d),x,.3,z,1,.7,1);
-r.rotation.set(Math.random(),Math.random(),Math.random());
-}
+wing.rotation.z=.25;
 
-// Alex
+// -----------------------------
+// شخصیت Alex
+// -----------------------------
+
 const player=new THREE.Group();
 scene.add(player);
 
-const suit=M(0xeaf3ef,.55);
-const dark=M(0x263b4d);
-const turq=M(0x36c9c0,.35,.15);
-const gold=M(0xf0d477,.4,.2);
-const visor=M(0x50cddd,.18,.4);
+const suit=mat(0xeaf3ef,.55);
+const dark=mat(0x263b4d);
+const turquoise=mat(0x36c9c0,.35,.15);
+const gold=mat(0xf0d477,.4,.2);
+const visor=mat(0x50cddd,.18,.4);
 
-mesh(player,new THREE.BoxGeometry(.9,1.15,.48),suit,0,1.55,0);
-mesh(player,new THREE.BoxGeometry(.28,.72,.28),dark,.58,1.55,-.03);
-mesh(player,new THREE.BoxGeometry(.19,.48,.12),turq,.59,1.6,.13);
+makeMesh(
+ player,new THREE.BoxGeometry(.9,1.15,.48),
+ suit,0,1.55,0
+);
 
+makeMesh(
+ player,new THREE.BoxGeometry(.28,.72,.28),
+ dark,.58,1.55,-.03
+);
+
+makeMesh(
+ player,new THREE.BoxGeometry(.19,.48,.12),
+ turquoise,.59,1.6,.13
+);
+
+// پاها
 const legs=[];
-legs.push(mesh(player,new THREE.BoxGeometry(.22,.82,.25),suit,-.25,.48,0));
-legs.push(mesh(player,new THREE.BoxGeometry(.22,.82,.25),suit,.25,.48,0));
 
-mesh(player,new THREE.BoxGeometry(.32,.18,.4),dark,-.25,.08,.04);
-mesh(player,new THREE.BoxGeometry(.32,.18,.4),dark,.25,.08,.04);
+legs.push(makeMesh(
+ player,new THREE.BoxGeometry(.22,.82,.25),
+ suit,-.25,.48,0
+));
 
+legs.push(makeMesh(
+ player,new THREE.BoxGeometry(.22,.82,.25),
+ suit,.25,.48,0
+));
+
+// کفش‌ها
+makeMesh(
+ player,new THREE.BoxGeometry(.32,.18,.4),
+ dark,-.25,.08,.04
+);
+
+makeMesh(
+ player,new THREE.BoxGeometry(.32,.18,.4),
+ dark,.25,.08,.04
+);
+
+// دست‌ها
 const arms=[];
-arms.push(mesh(player,new THREE.BoxGeometry(.18,.65,.2),suit,-.58,1.65,0));
-arms.push(mesh(player,new THREE.BoxGeometry(.18,.65,.2),suit,.58,1.65,0));
 
-mesh(player,new THREE.SphereGeometry(.48,20,16),suit,0,2.48,0,1,1.05,.95);
-mesh(player,new THREE.SphereGeometry(.34,20,14),visor,0,2.48,.29,1,.68,.28);
-mesh(player,new THREE.BoxGeometry(.12,.35,.1),gold,0,1.55,.255);
+arms.push(makeMesh(
+ player,new THREE.BoxGeometry(.18,.65,.2),
+ suit,-.58,1.65,0
+));
+
+arms.push(makeMesh(
+ player,new THREE.BoxGeometry(.18,.65,.2),
+ suit,.58,1.65,0
+));
+
+// کلاه فضانورد
+makeMesh(
+ player,new THREE.SphereGeometry(.48,24,20),
+ suit,0,2.48,0,1,1.05,.95
+);
+
+makeMesh(
+ player,new THREE.SphereGeometry(.34,24,16),
+ visor,0,2.48,.29,1,.68,.28
+);
+
+// نشان روی لباس
+makeMesh(
+ player,new THREE.BoxGeometry(.12,.35,.1),
+ gold,0,1.55,.255
+);
+
 player.position.set(0,0,2);
 
-// موجودات سه‌بعدی
-function lumi(){
-const g=new THREE.Group();
-const light=new THREE.PointLight(0x55ffcf,1.4,5);
-light.position.y=1;
-g.add(light);
-mesh(g,new THREE.SphereGeometry(.58,16,12),M(0x4bc7a9,.35),0,.8,0,1,.95,.9);
-mesh(g,new THREE.SphereGeometry(.13,12,10),M(0x142f39),-.2,.88,.48);
-mesh(g,new THREE.SphereGeometry(.13,12,10),M(0x142f39),.2,.88,.48);
-mesh(g,new THREE.ConeGeometry(.09,.42,8),M(0xb5fff0),0,1.47,0);
-return g;
+// کوچک‌تر شدن Alex برای تناسب با محیط
+player.scale.set(.78,.78,.78);
+
+// -----------------------------
+// موجودات فضایی
+// -----------------------------
+
+function createLumi(){
+
+ const g=new THREE.Group();
+
+ const glow=new THREE.PointLight(0x55ffcf,1.5,5);
+ glow.position.y=1;
+ g.add(glow);
+
+ makeMesh(
+  g,new THREE.SphereGeometry(.58,20,16),
+  mat(0x4bc7a9,.35),
+  0,.8,0,1,.95,.9
+ );
+
+ const eyeMat=mat(0x142f39);
+
+ makeMesh(g,new THREE.SphereGeometry(.13,12,10),
+  eyeMat,-.2,.88,.48);
+
+ makeMesh(g,new THREE.SphereGeometry(.13,12,10),
+  eyeMat,.2,.88,.48);
+
+ makeMesh(
+  g,new THREE.ConeGeometry(.09,.42,8),
+  mat(0xb5fff0),0,1.47,0
+ );
+
+ return g;
 }
 
-function flora(){
-const g=new THREE.Group();
-mesh(g,new THREE.SphereGeometry(.72,14,12),M(0x8bcf75),0,.75,0,1.15,.8,1);
-mesh(g,new THREE.SphereGeometry(.32,12,10),M(0x70b96b),-.62,1.22,0,.65,.7,.7);
-mesh(g,new THREE.SphereGeometry(.32,12,10),M(0x70b96b),.62,1.22,0,.65,.7,.7);
-mesh(g,new THREE.SphereGeometry(.09,10,8),M(0x183b35),-.22,.82,.62);
-mesh(g,new THREE.SphereGeometry(.09,10,8),M(0x183b35),.22,.82,.62);
-return g;
+function createFlora(){
+
+ const g=new THREE.Group();
+
+ makeMesh(
+  g,new THREE.SphereGeometry(.72,18,14),
+  mat(0x8bcf75),
+  0,.75,0,1.15,.8,1
+ );
+
+ makeMesh(
+  g,new THREE.SphereGeometry(.32,12,10),
+  mat(0x70b96b),
+  -.62,1.22,0,.65,.7,.7
+ );
+
+ makeMesh(
+  g,new THREE.SphereGeometry(.32,12,10),
+  mat(0x70b96b),
+  .62,1.22,0,.65,.7,.7
+ );
+
+ makeMesh(
+  g,new THREE.SphereGeometry(.09,10,8),
+  dark,-.22,.82,.62
+ );
+
+ makeMesh(
+  g,new THREE.SphereGeometry(.09,10,8),
+  dark,.22,.82,.62
+ );
+
+ return g;
 }
 
-function rocky(){
-const g=new THREE.Group();
-mesh(g,new THREE.DodecahedronGeometry(.8,1),M(0x8799a5),0,.7,0,1.15,.9,1);
-mesh(g,new THREE.OctahedronGeometry(.34),M(0x5bd8e6,.25,.3),0,1.35,0);
-mesh(g,new THREE.SphereGeometry(.08,10,8),M(0x1c3440),-.23,.7,.67);
-mesh(g,new THREE.SphereGeometry(.08,10,8),M(0x1c3440),.23,.7,.67);
-return g;
+function createRocky(){
+
+ const g=new THREE.Group();
+
+ makeMesh(
+  g,new THREE.DodecahedronGeometry(.8,1),
+  mat(0x8799a5),
+  0,.7,0,1.15,.9,1
+ );
+
+ makeMesh(
+  g,new THREE.OctahedronGeometry(.34),
+  mat(0x5bd8e6,.25,.3),
+  0,1.35,0
+ );
+
+ makeMesh(
+  g,new THREE.SphereGeometry(.08,10,8),
+  dark,-.23,.7,.67
+ );
+
+ makeMesh(
+  g,new THREE.SphereGeometry(.08,10,8),
+  dark,.23,.7,.67
+ );
+
+ return g;
 }
 
 const creatures=[
-{name:"LUMI",kind:"lumi",mesh:lumi(),home:new THREE.Vector3(4,0,1),speed:1.35},
-{name:"FLORA",kind:"flora",mesh:flora(),home:new THREE.Vector3(-7,0,4),speed:1},
-{name:"ROCKY",kind:"rocky",mesh:rocky(),home:new THREE.Vector3(8,0,-12),speed:.45}
+ {
+  name:"LUMI",
+  kind:"lumi",
+  mesh:createLumi(),
+  home:new THREE.Vector3(4,0,1),
+  speed:1.2
+ },
+ {
+  name:"FLORA",
+  kind:"flora",
+  mesh:createFlora(),
+  home:new THREE.Vector3(-7,0,4),
+  speed:.8
+ },
+ {
+  name:"ROCKY",
+  kind:"rocky",
+  mesh:createRocky(),
+  home:new THREE.Vector3(8,0,-12),
+  speed:.4
+ }
 ];
-creatures.forEach(c=>{c.mesh.position.copy(c.home);scene.add(c.mesh)});
 
-// منابع
-const resources=[];
-
-function crystal(x,z){
-const g=new THREE.Group();
-mesh(g,new THREE.OctahedronGeometry(.72),M(0x42e4ef,.2,.35),0,.85,0,.72,1.5,.72);
-const l=new THREE.PointLight(0x42e4ef,.8,4);
-l.position.y=1;
-g.add(l);
-g.position.set(x,0,z);
-scene.add(g);
-resources.push({group:g,type:"crystals",taken:false});
-}
-
-function stone(x,z){
-const g=new THREE.Group();
-mesh(g,new THREE.DodecahedronGeometry(.62),M(0x9baeb2),0,.42,0,1.2,.8,1);
-g.position.set(x,0,z);
-scene.add(g);
-resources.push({group:g,type:"stones",taken:false});
-}
-
-function plant(x,z){
-const g=new THREE.Group();
-mesh(g,new THREE.CylinderGeometry(.07,.1,.8,6),M(0x5caa62),0,.4,0);
-mesh(g,new THREE.SphereGeometry(.32,10,8),M(0x8ad778),-.25,.72,0,1,.45,.65);
-mesh(g,new THREE.SphereGeometry(.32,10,8),M(0x9be58a),.25,.8,0,1,.45,.65);
-g.position.set(x,0,z);
-scene.add(g);
-resources.push({group:g,type:"plants",taken:false});
-}
-
-[[-5,-2],[3,-9],[13,3],[-13,7],[1,12],[17,-12]].forEach(p=>crystal(...p));
-[[-3,8],[9,9],[-15,-3],[18,0]].forEach(p=>stone(...p));
-[[-9,-8],[6,15],[15,-4],[-17,12]].forEach(p=>plant(...p));
-
-// کنترل‌ها
-const input={up:false,down:false,left:false,right:false};
-const keys={};
-
-function bind(id,k){
-const b=$(id);
-const on=e=>{
-e.preventDefault();
-input[k]=true;
-try{b.setPointerCapture(e.pointerId)}catch(_){}
-};
-const off=()=>input[k]=false;
-b.addEventListener("pointerdown",on);
-b.addEventListener("pointerup",off);
-b.addEventListener("pointercancel",off);
-b.addEventListener("lostpointercapture",off);
-}
-
-bind("up","up");
-bind("down","down");
-bind("left","left");
-bind("right","right");
-
-addEventListener("keydown",e=>keys[e.key.toLowerCase()]=true);
-addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
-addEventListener("blur",()=>{
-Object.keys(input).forEach(k=>input[k]=false);
-Object.keys(keys).forEach(k=>keys[k]=false);
+creatures.forEach(c=>{
+ c.mesh.position.copy(c.home);
+ scene.add(c.mesh);
 });
 
-const inventory={crystals:0,stones:0,plants:0};
+// -----------------------------
+// منابع قابل جمع‌آوری
+// -----------------------------
+
+const resources=[];
+
+function createCrystal(x,z){
+
+ const g=new THREE.Group();
+
+ makeMesh(
+  g,new THREE.OctahedronGeometry(.72),
+  mat(0x42e4ef,.2,.35),
+  0,.85,0,.72,1.5,.72
+ );
+
+ const light=new THREE.PointLight(0x42e4ef,.8,4);
+ light.position.y=1;
+ g.add(light);
+
+ g.position.set(x,0,z);
+ scene.add(g);
+
+ resources.push({
+  group:g,
+  type:"crystals",
+  taken:false
+ });
+}
+
+function createStone(x,z){
+
+ const g=new THREE.Group();
+
+ makeMesh(
+  g,new THREE.DodecahedronGeometry(.62,1),
+  mat(0x9baeb2),
+  0,.42,0,1.2,.8,1
+ );
+
+ g.position.set(x,0,z);
+ scene.add(g);
+
+ resources.push({
+  group:g,
+  type:"stones",
+  taken:false
+ });
+}
+
+function createPlant(x,z){
+
+ const g=new THREE.Group();
+
+ makeMesh(
+  g,new THREE.CylinderGeometry(.07,.1,.8,6),
+  mat(0x5caa62),
+  0,.4,0
+ );
+
+ makeMesh(
+  g,new THREE.SphereGeometry(.32,12,10),
+  mat(0x8ad778),
+  -.25,.72,0,1,.45,.65
+ );
+
+ makeMesh(
+  g,new THREE.SphereGeometry(.32,12,10),
+  mat(0x9be58a),
+  .25,.8,0,1,.45,.65
+ );
+
+ g.position.set(x,0,z);
+ scene.add(g);
+
+ resources.push({
+  group:g,
+  type:"plants",
+  taken:false
+ });
+}
+
+[[-5,-2],[3,-9],[13,3],[-13,7],[1,12],[17,-12]]
+.forEach(p=>createCrystal(p[0],p[1]));
+
+[[-3,8],[9,9],[-15,-3],[18,0]]
+.forEach(p=>createStone(p[0],p[1]));
+
+[[-9,-8],[6,15],[15,-4],[-17,12]]
+.forEach(p=>createPlant(p[0],p[1]));
+
+// -----------------------------
+// کنترل حرکت
+// -----------------------------
+
+const input={
+ up:false,down:false,left:false,right:false
+};
+
+const keys={};
+
+function bindButton(id,key){
+
+ const button=$(id);
+
+ button.addEventListener("pointerdown",e=>{
+  e.preventDefault();
+  input[key]=true;
+
+  try{
+   button.setPointerCapture(e.pointerId);
+  }catch(_){}
+ });
+
+ const release=()=>{
+  input[key]=false;
+ };
+
+ button.addEventListener("pointerup",release);
+ button.addEventListener("pointercancel",release);
+ button.addEventListener("lostpointercapture",release);
+}
+
+bindButton("up","up");
+bindButton("down","down");
+bindButton("left","left");
+bindButton("right","right");
+
+addEventListener("keydown",e=>{
+ keys[e.key.toLowerCase()]=true;
+});
+
+addEventListener("keyup",e=>{
+ keys[e.key.toLowerCase()]=false;
+});
+
+addEventListener("blur",()=>{
+ Object.keys(input).forEach(k=>input[k]=false);
+ Object.keys(keys).forEach(k=>keys[k]=false);
+});
+
+// -----------------------------
+// موجودی و ذخیره بازی
+// -----------------------------
+
+const inventory={
+ crystals:0,
+ stones:0,
+ plants:0
+};
 
 function updateHUD(){
-Object.keys(inventory).forEach(k=>$(k).textContent=inventory[k]);
+
+ Object.keys(inventory).forEach(k=>{
+  $(k).textContent=inventory[k];
+ });
 }
 
 function save(show=true){
-localStorage.setItem("beyondEarth3DSave",JSON.stringify({
-x:player.position.x,
-z:player.position.z,
-inventory,
-taken:resources.map(r=>r.taken)
-}));
-if(show)say("پیشرفت بازی ذخیره شد.");
+
+ localStorage.setItem(
+  "beyondEarth3DSave",
+  JSON.stringify({
+   x:player.position.x,
+   z:player.position.z,
+   inventory:inventory,
+   taken:resources.map(r=>r.taken)
+  })
+ );
+
+ if(show)say("💾 بازی با موفقیت ذخیره شد.");
 }
 
 function load(){
-try{
-const d=JSON.parse(localStorage.getItem("beyondEarth3DSave")||"null");
-if(d){
-if(Number.isFinite(d.x))player.position.x=d.x;
-if(Number.isFinite(d.z))player.position.z=d.z;
-if(d.inventory)Object.assign(inventory,d.inventory);
-if(Array.isArray(d.taken))d.taken.forEach((v,i)=>{
-if(resources[i]){
-resources[i].taken=!!v;
-resources[i].group.visible=!v;
-}
-});
-}
-}catch(e){}
-updateHUD();
+
+ try{
+
+  const data=JSON.parse(
+   localStorage.getItem("beyondEarth3DSave")||"null"
+  );
+
+  if(data){
+
+   if(Number.isFinite(data.x))player.position.x=data.x;
+   if(Number.isFinite(data.z))player.position.z=data.z;
+
+   if(data.inventory){
+    Object.assign(inventory,data.inventory);
+   }
+
+   if(Array.isArray(data.taken)){
+    data.taken.forEach((v,i)=>{
+     if(resources[i]){
+      resources[i].taken=!!v;
+      resources[i].group.visible=!v;
+     }
+    });
+   }
+  }
+
+ }catch(e){
+  console.log("Save load error",e);
+ }
+
+ updateHUD();
 }
 
 $("save").onclick=()=>save(true);
 
+// -----------------------------
+// جمع‌آوری منابع
+// -----------------------------
+
 $("collect").onclick=()=>{
-let target=null,dist=Infinity,kind="resource";
 
-resources.forEach(r=>{
-if(!r.taken){
-const d=player.position.distanceTo(r.group.position);
-if(d<dist){dist=d;target=r;kind="resource";}
-}
-});
+ let target=null;
+ let bestDistance=Infinity;
 
-creatures.forEach(c=>{
-const d=player.position.distanceTo(c.mesh.position);
-if(d<dist){dist=d;target=c;kind="creature";}
-});
+ // منابع همیشه در اولویت هستند
+ resources.forEach(r=>{
 
-if(target&&dist<(kind==="resource"?2.7:3.2)){
-if(kind==="creature"){
-say(target.name==="LUMI"?"LUMI: موجود نورانی و کنجکاو!":target.name==="FLORA"?"FLORA: گیاه‌خوار جنگل کریستالی!":"ROCKY: موجود سنگی AURELIA!");
-}else{
-target.taken=true;
-target.group.visible=false;
-inventory[target.type]++;
-updateHUD();
-say(target.type==="crystals"?"💎 کریستال انرژی جمع‌آوری شد!":target.type==="stones"?"🪨 سنگ جمع‌آوری شد!":"🌿 گیاه فضایی جمع‌آوری شد!");
-save(false);
-}
-}else{
-say("به یک منبع یا موجود نزدیک‌تر شو.");
-}
+  if(r.taken)return;
+
+  const dx=player.position.x-r.group.position.x;
+  const dz=player.position.z-r.group.position.z;
+  const distance=Math.hypot(dx,dz);
+
+  if(distance<bestDistance){
+   bestDistance=distance;
+   target=r;
+  }
+ });
+
+ // جمع‌آوری منبع نزدیک
+ if(target && bestDistance<4.5){
+
+  target.taken=true;
+  target.group.visible=false;
+
+  inventory[target.type]++;
+  updateHUD();
+
+  if(target.type==="stones"){
+   say("🪨 سنگ با موفقیت جمع‌آوری شد!");
+  }
+  else if(target.type==="crystals"){
+   say("💎 کریستال انرژی جمع‌آوری شد!");
+  }
+  else{
+   say("🌿 گیاه فضایی جمع‌آوری شد!");
+  }
+
+  save(false);
+  return;
+ }
+
+ // اگر منبع نزدیک نبود، موجودات را بررسی کن
+ let nearest=null;
+ let nearestDistance=Infinity;
+
+ creatures.forEach(c=>{
+
+  const dx=player.position.x-c.mesh.position.x;
+  const dz=player.position.z-c.mesh.position.z;
+  const distance=Math.hypot(dx,dz);
+
+  if(distance<nearestDistance){
+   nearestDistance=distance;
+   nearest=c;
+  }
+ });
+
+ if(nearest && nearestDistance<3.5){
+  say(nearest.name+" : موجود زنده AURELIA");
+ }
+ else{
+  say("به یک منبع یا موجود نزدیک‌تر شو.");
+ }
 };
 
-// حلقه بازی
+// -----------------------------
+// حلقه اصلی بازی
+// -----------------------------
+
 const clock=new THREE.Clock();
-let yaw=0,walk=0;
+
+let walk=0;
+let yaw=0;
 
 function animate(){
-requestAnimationFrame(animate);
-const dt=Math.min(clock.getDelta(),.04);
 
-const f=(input.up||keys.arrowup||keys.w?1:0)-(input.down||keys.arrowdown||keys.s?1:0);
-const s=(input.right||keys.arrowright||keys.d?1:0)-(input.left||keys.arrowleft||keys.a?1:0);
-const moving=!!(f||s);
+ requestAnimationFrame(animate);
 
-if(moving){
-const mx=Math.sin(yaw)*f+Math.cos(yaw)*s;
-const mz=-Math.cos(yaw)*f+Math.sin(yaw)*s;
-const len=Math.hypot(mx,mz)||1;
+ const dt=Math.min(clock.getDelta(),.04);
+ const time=clock.elapsedTime;
 
-player.position.x=THREE.MathUtils.clamp(player.position.x+mx/len*4.4*dt,-32,32);
-player.position.z=THREE.MathUtils.clamp(player.position.z+mz/len*4.4*dt,-32,32);
-player.rotation.y=Math.atan2(mx,mz);
+ const forward=
+  (input.up||keys.arrowup||keys.w?1:0)-
+  (input.down||keys.arrowdown||keys.s?1:0);
 
-walk+=dt*10;
-legs[0].rotation.x=Math.sin(walk)*.45;
-legs[1].rotation.x=Math.sin(walk+Math.PI)*.45;
-arms[0].rotation.x=Math.sin(walk+Math.PI)*.25;
-arms[1].rotation.x=Math.sin(walk)*.25;
-player.position.y=Math.abs(Math.sin(walk))*.06;
-}else{
-legs.concat(arms).forEach(m=>m.rotation.x=THREE.MathUtils.lerp(m.rotation.x,0,dt*8));
-player.position.y=THREE.MathUtils.lerp(player.position.y,0,dt*8);
+ const side=
+  (input.right||keys.arrowright||keys.d?1:0)-
+  (input.left||keys.arrowleft||keys.a?1:0);
+
+ const moving=!!(forward||side);
+
+ if(moving){
+
+  const mx=Math.sin(yaw)*forward+Math.cos(yaw)*side;
+  const mz=-Math.cos(yaw)*forward+Math.sin(yaw)*side;
+
+  const length=Math.hypot(mx,mz)||1;
+
+  player.position.x=THREE.MathUtils.clamp(
+   player.position.x+mx/length*4.2*dt,
+   -35,35
+  );
+
+  player.position.z=THREE.MathUtils.clamp(
+   player.position.z+mz/length*4.2*dt,
+   -35,35
+  );
+
+  player.rotation.y=Math.atan2(mx,mz);
+
+  walk+=dt*10;
+
+  legs[0].rotation.x=Math.sin(walk)*.45;
+  legs[1].rotation.x=Math.sin(walk+Math.PI)*.45;
+
+  arms[0].rotation.x=Math.sin(walk+Math.PI)*.25;
+  arms[1].rotation.x=Math.sin(walk)*.25;
+
+  player.position.y=Math.abs(Math.sin(walk))*.06;
+
+ }else{
+
+  legs.concat(arms).forEach(m=>{
+   m.rotation.x=THREE.MathUtils.lerp(
+    m.rotation.x,0,dt*8
+   );
+  });
+
+  player.position.y=THREE.MathUtils.lerp(
+   player.position.y,0,dt*8
+  );
+ }
+
+ // رفتار موجودات
+ creatures.forEach((c,i)=>{
+
+  const p=c.mesh.position;
+  const distance=p.distanceTo(player.position);
+
+  if(c.kind==="lumi" && distance<8 && distance>2.3){
+
+   p.addScaledVector(
+    player.position.clone().sub(p).normalize(),
+    c.speed*dt
+   );
+
+  }
+  else if(c.kind==="flora" && distance<5){
+
+   p.addScaledVector(
+    p.clone().sub(player.position).normalize(),
+    c.speed*dt*1.8
+   );
+
+  }
+  else if(c.kind==="rocky"){
+
+   p.x=c.home.x+Math.sin(time*.35)*.55;
+   p.z=c.home.z+Math.cos(time*.35)*.55;
+
+  }
+  else if(c.kind==="flora" && distance>8){
+
+   p.x=THREE.MathUtils.lerp(p.x,c.home.x,dt*.12);
+   p.z=THREE.MathUtils.lerp(p.z,c.home.z,dt*.12);
+  }
+
+  c.mesh.position.y=.06+Math.sin(time*2+i)*.06;
+ });
+
+ // چرخش کریستال‌ها
+ resources.forEach(r=>{
+  if(!r.taken && r.type==="crystals"){
+   r.group.rotation.y+=dt*.7;
+  }
+ });
+
+ lakeRing.rotation.z=Math.sin(time)*.025;
+
+ // دوربین سوم‌شخص
+ const desired=player.position.clone().add(
+  new THREE.Vector3(
+   Math.sin(yaw)*10,
+   6.2,
+   Math.cos(yaw)*10
+  )
+ );
+
+ camera.position.lerp(
+  desired,
+  1-Math.pow(.001,dt)
+ );
+
+ camera.lookAt(
+  player.position.clone().add(
+   new THREE.Vector3(0,1.5,0)
+  )
+ );
+
+ renderer.render(scene,camera);
 }
 
-creatures.forEach((c,i)=>{
-const p=c.mesh.position;
-const d=p.distanceTo(player.position);
-
-if(c.kind==="lumi"&&d<8&&d>2.3){
-p.addScaledVector(player.position.clone().sub(p).normalize(),c.speed*dt);
-}else if(c.kind==="flora"&&d<5){
-p.addScaledVector(p.clone().sub(player.position).normalize(),c.speed*dt*1.8);
-}else if(c.kind==="rocky"){
-p.x=c.home.x+Math.sin(clock.elapsedTime*.35)*.55;
-p.z=c.home.z+Math.cos(clock.elapsedTime*.35)*.55;
-}else if(c.kind==="flora"&&d>8){
-p.x=THREE.MathUtils.lerp(p.x,c.home.x,dt*.12);
-p.z=THREE.MathUtils.lerp(p.z,c.home.z,dt*.12);
-}
-
-c.mesh.position.y=.06+Math.sin(clock.elapsedTime*2+i)*.06;
-});
-
-resources.forEach(r=>{
-if(!r.taken&&r.type==="crystals")r.group.rotation.y+=dt*.7;
-});
-
-ring.rotation.z=Math.sin(clock.elapsedTime)*.025;
-
-const desired=player.position.clone().add(new THREE.Vector3(Math.sin(yaw)*8,5.4,Math.cos(yaw)*8));
-camera.position.lerp(desired,1-Math.pow(.001,dt));
-camera.lookAt(player.position.clone().add(new THREE.Vector3(0,1.5,0)));
-
-renderer.render(scene,camera);
-}
+// -----------------------------
+// شروع بازی
+// -----------------------------
 
 load();
 animate();
+
 loading.style.display="none";
 
 addEventListener("resize",()=>{
-camera.aspect=innerWidth/innerHeight;
-camera.updateProjectionMatrix();
-renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
+
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+
+ renderer.setSize(innerWidth,innerHeight);
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 });
 
-}catch(e){
-loading.innerHTML="خطا در بارگذاری بازی.<br><small>"+String(e)+"<br>اتصال اینترنت را بررسی کن.</small>";
-console.error(e);
+}catch(error){
+
+ loading.innerHTML=
+  "خطا در بارگذاری بازی.<br><small>"+
+  String(error)+
+  "<br>اتصال اینترنت را بررسی کن.</small>";
+
+ console.error(error);
 }
+
 </script>
 </body>
 </html>
