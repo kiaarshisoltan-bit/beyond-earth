@@ -1,726 +1,444 @@
 
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>BEYOND EARTH 0.4</title>
+<title>BEYOND EARTH 3D</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;overflow:hidden;background:#102c39;color:white;font-family:Tahoma;touch-action:none;user-select:none}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#102d39;color:white;font-family:Tahoma;touch-action:none}
 canvas{display:block}
-#hud{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
-.panel{background:#102536e9;border:1px solid #75e8e0;border-radius:15px;padding:10px 12px;font-size:12px;box-shadow:0 4px 15px #0005}
-#resources{display:flex;gap:9px;align-items:center}
-#message{position:absolute;top:105px;left:50%;transform:translateX(-50%);background:#102c3ded;border:1px solid #68e6dc;padding:11px 15px;border-radius:12px;font-size:12px;opacity:0;transition:.2s;pointer-events:none;white-space:nowrap}
-#controls{direction:ltr;position:absolute;bottom:20px;left:15px;display:grid;grid-template-columns:58px 58px 58px;grid-template-rows:58px 58px;gap:5px}
-.control{border:1px solid #a8eee4;background:#173c4ddd;color:white;border-radius:16px;font-size:24px;touch-action:none}
-.control:active{background:#328c86;transform:scale(.94)}
+#hud{position:fixed;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;z-index:3}
+.panel{background:#092838dd;border:1px solid #65e5dc;border-radius:14px;padding:9px 12px;font-size:12px;line-height:1.8;box-shadow:0 4px 15px #0005}
+#resources{direction:ltr;white-space:nowrap}
+#message{position:fixed;top:105px;left:50%;transform:translateX(-50%);background:#092838ed;border:1px solid #65e5dc;border-radius:12px;padding:10px 14px;font-size:12px;opacity:0;transition:.2s;z-index:5;pointer-events:none;text-align:center}
+#controls{position:fixed;left:14px;bottom:18px;display:grid;grid-template-columns:58px 58px 58px;grid-template-rows:58px 58px;gap:5px;z-index:4;direction:ltr}
+.control{border:1px solid #a5f5ee;background:#092e42cc;color:white;border-radius:15px;font-size:23px;touch-action:none}
 #up{grid-column:2;grid-row:1}
 #left{grid-column:1;grid-row:2}
 #down{grid-column:2;grid-row:2}
 #right{grid-column:3;grid-row:2}
-#actions{position:absolute;bottom:30px;right:15px;display:flex;flex-direction:column;gap:12px}
-.action{border:1px solid #ffe28a;background:#66521de8;color:white;border-radius:50%;width:82px;height:82px;font-size:13px}
-#help{position:absolute;bottom:5px;left:110px;right:110px;text-align:center;font-size:10px;color:#d4e9e9;pointer-events:none}
-@media(max-width:390px){#controls{transform:scale(.88);transform-origin:bottom left}#actions{transform:scale(.88);transform-origin:bottom right}.panel{padding:8px}}
+#actions{position:fixed;right:14px;bottom:24px;display:flex;flex-direction:column;gap:10px;z-index:4}
+.action{width:78px;height:78px;border-radius:50%;border:1px solid #ffe39a;background:#70551de8;color:white;font-size:13px;touch-action:manipulation}
+#hint{position:fixed;bottom:5px;left:110px;right:110px;text-align:center;font-size:10px;color:#e0f4ef;pointer-events:none;z-index:3}
+#loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#071b25;z-index:10;text-align:center;padding:25px;font-size:14px;line-height:2}
+@media(max-width:390px){
+#controls{transform:scale(.9);transform-origin:bottom left}
+#actions{transform:scale(.9);transform-origin:bottom right}
+.panel{padding:7px 9px}
+}
 </style>
 </head>
 <body>
-
-<canvas id="game"></canvas>
-
+<div id="loading">🚀 در حال ساخت دنیای سه‌بعدی AURELIA...<br>لطفاً چند لحظه صبر کن.</div>
 <div id="hud">
- <div class="panel">
-  🚀 <b>BEYOND EARTH</b><br>
-  جنگل کریستالی<br>
-  <small>سیاره AURELIA</small>
- </div>
- <div class="panel" id="resources">
-  💎 <b id="crystals">0</b>
-  🪨 <b id="stones">0</b>
-  🌿 <b id="plants">0</b>
- </div>
+<div class="panel">🚀 <b>BEYOND EARTH 3D</b><br>جنگل کریستالی · AURELIA</div>
+<div class="panel" id="resources">💎 <b id="crystals">0</b>　🪨 <b id="stones">0</b>　🌿 <b id="plants">0</b></div>
 </div>
-
 <div id="message"></div>
-
 <div id="controls">
- <button class="control" id="up">▲</button>
- <button class="control" id="left">◀</button>
- <button class="control" id="down">▼</button>
- <button class="control" id="right">▶</button>
+<button class="control" id="up">▲</button>
+<button class="control" id="left">◀</button>
+<button class="control" id="down">▼</button>
+<button class="control" id="right">▶</button>
 </div>
-
 <div id="actions">
- <button class="action" id="collect">جمع‌آوری</button>
- <button class="action" id="save">ذخیره</button>
+<button class="action" id="collect">جمع‌آوری</button>
+<button class="action" id="save">ذخیره</button>
 </div>
+<div id="hint">با دکمه‌ها حرکت کن؛ دوربین پشت Alex حرکت می‌کند.</div>
 
-<div id="help">در جنگل حرکت کن، منابع جمع کن و موجودات فضایی را کشف کن.</div>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
+</script>
+<script type="module">
+import * as THREE from "three";
 
-<script>
-"use strict";
+const $=id=>document.getElementById(id);
+const loading=$("loading");
+let msgTimer;
 
-// ====================================
-// تنظیمات اصلی
-// ====================================
-
-const canvas=document.getElementById("game");
-const ctx=canvas.getContext("2d");
-
-let W=innerWidth,H=innerHeight;
-let time=0,lastTime=0;
-
-function resize(){
- const d=Math.min(devicePixelRatio||1,2);
- W=innerWidth;H=innerHeight;
- canvas.width=W*d;canvas.height=H*d;
- canvas.style.width=W+"px";
- canvas.style.height=H+"px";
- ctx.setTransform(d,0,0,d,0,0);
-}
-addEventListener("resize",resize);
-resize();
-
-const player={x:0,y:0,speed:2.7,moving:false};
-const keys={};
-const touch={up:false,down:false,left:false,right:false};
-
-let inventory={crystals:0,stones:0,plants:0};
-let particles=[];
-let floatingTexts=[];
-let messageTimeout;
-
-// ====================================
-// تبدیل مختصات به نمای ایزومتریک
-// ====================================
-
-function project(x,y){
- return{
-  x:W/2+(x-player.x-y+player.y)*.85,
-  y:H/2+(x-player.x+y-player.y)*.42
- };
+function say(t){
+$("message").textContent=t;
+$("message").style.opacity=1;
+clearTimeout(msgTimer);
+msgTimer=setTimeout(()=>$("message").style.opacity=0,2000);
 }
 
-function ellipse(x,y,rx,ry,color){
- ctx.fillStyle=color;
- ctx.beginPath();
- ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);
- ctx.fill();
+try{
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x9bd9d1);
+scene.fog=new THREE.Fog(0x9bd9d1,35,100);
+
+const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,180);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.15;
+document.body.insertBefore(renderer.domElement,$("hud"));
+
+scene.add(new THREE.HemisphereLight(0xd9ffff,0x315345,2));
+
+const sun=new THREE.DirectionalLight(0xfff1cf,2.5);
+sun.position.set(-18,30,15);
+sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024);
+sun.shadow.camera.left=-35;
+sun.shadow.camera.right=35;
+sun.shadow.camera.top=35;
+sun.shadow.camera.bottom=-35;
+scene.add(sun);
+
+const M=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+
+function mesh(parent,geo,material,x,y,z,sx=1,sy=1,sz=1){
+const o=new THREE.Mesh(geo,material);
+o.position.set(x,y,z);
+o.scale.set(sx,sy,sz);
+o.castShadow=true;
+o.receiveShadow=true;
+parent.add(o);
+return o;
 }
 
-function polygon(points,color,stroke){
- ctx.beginPath();
- points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
- ctx.closePath();
- ctx.fillStyle=color;ctx.fill();
- if(stroke){ctx.strokeStyle=stroke;ctx.stroke();}
+const ground=mesh(scene,new THREE.PlaneGeometry(150,150),M(0x285b4b),0,-.04,0);
+ground.rotation.x=-Math.PI/2;
+
+for(let i=0;i<85;i++){
+const p=mesh(scene,new THREE.CircleGeometry(THREE.MathUtils.randFloat(1,3),12),M(i%2?0x34735a:0x397c60),THREE.MathUtils.randFloatSpread(105),.005,THREE.MathUtils.randFloatSpread(105));
+p.rotation.x=-Math.PI/2;
 }
 
-function say(text){
- const el=document.getElementById("message");
- el.textContent=text;el.style.opacity=1;
- clearTimeout(messageTimeout);
- messageTimeout=setTimeout(()=>el.style.opacity=0,2000);
+const lake=mesh(scene,new THREE.CircleGeometry(7,48),M(0x1d9bb5,.22,.2),11,.025,-5);
+lake.rotation.x=-Math.PI/2;
+lake.scale.set(1.45,.72,1);
+
+const ring=mesh(scene,new THREE.TorusGeometry(7,.16,8,64),M(0x7be9e9,.3,.2),11,.06,-5);
+ring.rotation.x=Math.PI/2;
+ring.scale.set(1.45,.72,1);
+
+const ship=new THREE.Group();
+ship.position.set(-11,0,-8);
+ship.rotation.y=-.35;
+scene.add(ship);
+
+const hull=mesh(ship,new THREE.CapsuleGeometry(1.2,.9,5,10),M(0xb9cbd0,.4,.35),0,1.15,0,1,1,.72);
+hull.rotation.z=Math.PI/2;
+mesh(ship,new THREE.SphereGeometry(.72,16,12),M(0x54d5e8,.2,.3),.1,1.55,0,1,.48,.8);
+const fin=mesh(ship,new THREE.BoxGeometry(1.5,.13,2.7),M(0xe4a35c),-1.4,.8,0);
+fin.rotation.z=.25;
+
+function tree(x,z,s=1,v=0){
+const g=new THREE.Group();
+g.position.set(x,0,z);
+g.scale.setScalar(s);
+scene.add(g);
+mesh(g,new THREE.CylinderGeometry(.22,.34,2.3,7),M(0x865739),0,1.15,0);
+const colors=v?[0x2d9369,0x49b77b,0x8cdda0]:[0x27865f,0x39a873,0x8be09b];
+[[0,3,0,1.25],[.75,2.75,.1,.83],[-.7,2.65,.12,.78],[.05,3.75,-.1,.72]].forEach((a,i)=>mesh(g,new THREE.IcosahedronGeometry(a[3],1),M(colors[i%3]),a[0],a[1],a[2]));
 }
 
-// ====================================
-// زمین جنگل کریستالی
-// ====================================
-
-function drawGround(){
- const colors=["#285849","#30634f","#285443","#35694f"];
-
- for(let x=-15;x<=15;x++){
-  for(let y=-15;y<=15;y++){
-   const p=project(x*70,y*70);
-   const c=colors[Math.abs(x*7+y*11)%4];
-
-   polygon([
-    {x:p.x,y:p.y-19},
-    {x:p.x+35,y:p.y},
-    {x:p.x,y:p.y+19},
-    {x:p.x-35,y:p.y}
-   ],c,"#477b60");
-
-   // جزئیات کوچک زمین
-   if((x*13+y*7)%9===0){
-    ellipse(p.x+5,p.y-2,2,2,"#80a76b");
-   }
-  }
- }
+for(let i=0;i<48;i++){
+let x=THREE.MathUtils.randFloatSpread(78);
+let z=THREE.MathUtils.randFloatSpread(78);
+if(Math.hypot(x,z)<8||(Math.abs(x-11)<10&&Math.abs(z+5)<8))continue;
+tree(x,z,THREE.MathUtils.randFloat(.75,1.35),i%2);
 }
 
-// ====================================
-// درخت‌های چندلایه
-// ====================================
-
-function drawTree(x,y,variant=0){
- const p=project(x,y);
- const sway=Math.sin(time*1.4+x*.02)*2;
-
- ellipse(p.x+4,p.y+12,29,10,"#0c302d88");
-
- // تنه
- ctx.fillStyle=variant===1?"#72513b":"#805638";
- ctx.fillRect(p.x-6,p.y-40,12,54);
- ctx.fillStyle="#b77b4d";
- ctx.fillRect(p.x-3,p.y-39,4,49);
-
- // شاخ و برگ اصلی
- const radius=variant===1?24:30;
- ellipse(p.x,p.y-58,radius,radius,"#267454");
- ellipse(p.x-13+sway,p.y-66,19,19,"#3e9b6c");
- ellipse(p.x+15-sway,p.y-54,17,17,"#31885e");
- ellipse(p.x-10+sway,p.y-74,10,10,"#8be59a");
- ellipse(p.x+16,p.y-59,7,7,"#a0e8a0");
-
- if(variant===2){
-  ellipse(p.x+1,p.y-86,9,9,"#7fe9d5");
- }
+for(let i=0;i<32;i++){
+let x=THREE.MathUtils.randFloatSpread(65);
+let z=THREE.MathUtils.randFloatSpread(65);
+if(Math.hypot(x,z)<5)continue;
+let r=mesh(scene,new THREE.DodecahedronGeometry(THREE.MathUtils.randFloat(.25,.65)),M(0x788b8d),x,.3,z,1,.7,1);
+r.rotation.set(Math.random(),Math.random(),Math.random());
 }
 
-// ====================================
-// دریاچه و سفینه
-// ====================================
+// Alex
+const player=new THREE.Group();
+scene.add(player);
 
-function drawLake(){
- const p=project(160,160);
- const wave=Math.sin(time*2)*3;
+const suit=M(0xeaf3ef,.55);
+const dark=M(0x263b4d);
+const turq=M(0x36c9c0,.35,.15);
+const gold=M(0xf0d477,.4,.2);
+const visor=M(0x50cddd,.18,.4);
 
- ellipse(p.x,p.y,78,32,"#176e8c");
- ctx.strokeStyle="#62d7e6";ctx.lineWidth=3;
- ctx.beginPath();ctx.ellipse(p.x,p.y,59+wave,20,0,0,Math.PI*2);ctx.stroke();
- ctx.strokeStyle="#b2faff";ctx.lineWidth=1.5;
- ctx.beginPath();ctx.ellipse(p.x-12,p.y-3,21,6,0,0,Math.PI*2);ctx.stroke();
+mesh(player,new THREE.BoxGeometry(.9,1.15,.48),suit,0,1.55,0);
+mesh(player,new THREE.BoxGeometry(.28,.72,.28),dark,.58,1.55,-.03);
+mesh(player,new THREE.BoxGeometry(.19,.48,.12),turq,.59,1.6,.13);
+
+const legs=[];
+legs.push(mesh(player,new THREE.BoxGeometry(.22,.82,.25),suit,-.25,.48,0));
+legs.push(mesh(player,new THREE.BoxGeometry(.22,.82,.25),suit,.25,.48,0));
+
+mesh(player,new THREE.BoxGeometry(.32,.18,.4),dark,-.25,.08,.04);
+mesh(player,new THREE.BoxGeometry(.32,.18,.4),dark,.25,.08,.04);
+
+const arms=[];
+arms.push(mesh(player,new THREE.BoxGeometry(.18,.65,.2),suit,-.58,1.65,0));
+arms.push(mesh(player,new THREE.BoxGeometry(.18,.65,.2),suit,.58,1.65,0));
+
+mesh(player,new THREE.SphereGeometry(.48,20,16),suit,0,2.48,0,1,1.05,.95);
+mesh(player,new THREE.SphereGeometry(.34,20,14),visor,0,2.48,.29,1,.68,.28);
+mesh(player,new THREE.BoxGeometry(.12,.35,.1),gold,0,1.55,.255);
+player.position.set(0,0,2);
+
+// موجودات سه‌بعدی
+function lumi(){
+const g=new THREE.Group();
+const light=new THREE.PointLight(0x55ffcf,1.4,5);
+light.position.y=1;
+g.add(light);
+mesh(g,new THREE.SphereGeometry(.58,16,12),M(0x4bc7a9,.35),0,.8,0,1,.95,.9);
+mesh(g,new THREE.SphereGeometry(.13,12,10),M(0x142f39),-.2,.88,.48);
+mesh(g,new THREE.SphereGeometry(.13,12,10),M(0x142f39),.2,.88,.48);
+mesh(g,new THREE.ConeGeometry(.09,.42,8),M(0xb5fff0),0,1.47,0);
+return g;
 }
 
-function drawShip(){
- const p=project(-70,-30);
- ctx.save();ctx.translate(p.x,p.y);ctx.rotate(-.18);
-
- ellipse(5,18,65,17,"#092b3588");
- ellipse(0,0,62,27,"#b5c6cd");
- ellipse(0,-4,27,15,"#557c91");
- ellipse(0,-4,19,9,"#79d7e7");
- ctx.fillStyle="#f0a65a";ctx.fillRect(-55,12,24,7);
- ctx.fillStyle="#e3f5fa";ctx.fillRect(18,-7,13,6);
-
- ctx.restore();
+function flora(){
+const g=new THREE.Group();
+mesh(g,new THREE.SphereGeometry(.72,14,12),M(0x8bcf75),0,.75,0,1.15,.8,1);
+mesh(g,new THREE.SphereGeometry(.32,12,10),M(0x70b96b),-.62,1.22,0,.65,.7,.7);
+mesh(g,new THREE.SphereGeometry(.32,12,10),M(0x70b96b),.62,1.22,0,.65,.7,.7);
+mesh(g,new THREE.SphereGeometry(.09,10,8),M(0x183b35),-.22,.82,.62);
+mesh(g,new THREE.SphereGeometry(.09,10,8),M(0x183b35),.22,.82,.62);
+return g;
 }
 
-// ====================================
-// کریستال‌های نورانی
-// ====================================
-
-function drawCrystal(p){
- const pulse=1+Math.sin(time*3+p.x*.02)*.08;
-
- const glow=ctx.createRadialGradient(p.x,p.y,2,p.x,p.y,40*pulse);
- glow.addColorStop(0,"#65faff88");
- glow.addColorStop(1,"#65faff00");
- ctx.fillStyle=glow;
- ctx.beginPath();ctx.arc(p.x,p.y,40*pulse,0,Math.PI*2);ctx.fill();
-
- polygon([
-  {x:p.x,y:p.y-30},{x:p.x+14,y:p.y-8},
-  {x:p.x+8,y:p.y+9},{x:p.x-8,y:p.y+9},
-  {x:p.x-14,y:p.y-8}
- ],"#39dce9","#c4ffff");
-
- polygon([
-  {x:p.x,y:p.y-25},{x:p.x-3,y:p.y-8},
-  {x:p.x-3,y:p.y+3},{x:p.x-8,y:p.y-8}
- ],"#c8ffff");
+function rocky(){
+const g=new THREE.Group();
+mesh(g,new THREE.DodecahedronGeometry(.8,1),M(0x8799a5),0,.7,0,1.15,.9,1);
+mesh(g,new THREE.OctahedronGeometry(.34),M(0x5bd8e6,.25,.3),0,1.35,0);
+mesh(g,new THREE.SphereGeometry(.08,10,8),M(0x1c3440),-.23,.7,.67);
+mesh(g,new THREE.SphereGeometry(.08,10,8),M(0x1c3440),.23,.7,.67);
+return g;
 }
-
-// ====================================
-// منابع
-// ====================================
-
-const objects=[
- {x:-170,y:-80,type:"crystal"},
- {x:130,y:-140,type:"crystal"},
- {x:190,y:70,type:"stone"},
- {x:-100,y:160,type:"plant"},
- {x:40,y:210,type:"crystal"},
- {x:-230,y:80,type:"stone"},
- {x:250,y:-10,type:"plant"},
- {x:-20,y:-220,type:"crystal"},
- {x:300,y:180,type:"stone"},
- {x:-320,y:-180,type:"plant"},
- {x:350,y:-260,type:"crystal"},
- {x:90,y:-70,type:"crystal"}
-];
-
-objects.forEach(o=>o.taken=false);
-
-function drawObject(o){
- if(o.taken)return;
- const p=project(o.x,o.y);
-
- if(o.type==="crystal"){
-  drawCrystal(p);
- }else if(o.type==="stone"){
-  ellipse(p.x,p.y+5,17,9,"#657d82");
-  polygon([
-   {x:p.x-14,y:p.y},{x:p.x-8,y:p.y-11},
-   {x:p.x+5,y:p.y-13},{x:p.x+17,y:p.y-2},
-   {x:p.x+12,y:p.y+7}
-  ],"#9babb2","#d5e0e2");
- }else{
-  const sway=Math.sin(time*2+o.x)*3;
-  ctx.strokeStyle="#9be77a";ctx.lineWidth=4;
-  ctx.beginPath();ctx.moveTo(p.x,p.y+7);
-  ctx.lineTo(p.x+sway,p.y-13);ctx.stroke();
-  ellipse(p.x-10+sway,p.y-10,10,5,"#76c96b");
-  ellipse(p.x+9+sway,p.y-16,10,5,"#a0df7b");
- }
-}
-
-// ====================================
-// موجودات فضایی
-// ====================================
 
 const creatures=[
- {name:"LUMI",type:"lumi",x:110,y:-20,homeX:110,homeY:-20,
-  speed:0.65,phase:0,state:"idle",color:"#69e6c8"},
- {name:"FLORA",type:"flora",x:-190,y:100,homeX:-190,homeY:100,
-  speed:0.9,phase:2,state:"idle",color:"#9cda83"},
- {name:"ROCKY",type:"rocky",x:240,y:-180,homeX:240,homeY:-180,
-  speed:0.35,phase:4,state:"idle",color:"#b3b8c5"}
+{name:"LUMI",kind:"lumi",mesh:lumi(),home:new THREE.Vector3(4,0,1),speed:1.35},
+{name:"FLORA",kind:"flora",mesh:flora(),home:new THREE.Vector3(-7,0,4),speed:1},
+{name:"ROCKY",kind:"rocky",mesh:rocky(),home:new THREE.Vector3(8,0,-12),speed:.45}
 ];
+creatures.forEach(c=>{c.mesh.position.copy(c.home);scene.add(c.mesh)});
 
-function moveCreature(c,dt){
- const dx=player.x-c.x,dy=player.y-c.y;
- const distance=Math.hypot(dx,dy);
+// منابع
+const resources=[];
 
- c.phase+=dt*3;
- c.state="idle";
-
- if(c.type==="lumi" && distance<180 && distance>48){
-  c.x+=dx/distance*c.speed*dt*18;
-  c.y+=dy/distance*c.speed*dt*18;
-  c.state="follow";
- }
-
- if(c.type==="flora" && distance<110){
-  c.x-=dx/distance*c.speed*dt*23;
-  c.y-=dy/distance*c.speed*dt*23;
-  c.state="flee";
- }else if(c.type==="flora" && distance>=110){
-  c.x+=(c.homeX-c.x)*dt*.08;
-  c.y+=(c.homeY-c.y)*dt*.08;
- }
-
- if(c.type==="rocky"){
-  c.x+=Math.sin(c.phase*.35)*c.speed*dt*4;
-  c.y+=Math.cos(c.phase*.35)*c.speed*dt*4;
- }
+function crystal(x,z){
+const g=new THREE.Group();
+mesh(g,new THREE.OctahedronGeometry(.72),M(0x42e4ef,.2,.35),0,.85,0,.72,1.5,.72);
+const l=new THREE.PointLight(0x42e4ef,.8,4);
+l.position.y=1;
+g.add(l);
+g.position.set(x,0,z);
+scene.add(g);
+resources.push({group:g,type:"crystals",taken:false});
 }
 
-function drawLumi(c,p){
- const bob=Math.sin(c.phase*2)*3;
-
- // هاله نور
- const g=ctx.createRadialGradient(p.x,p.y-13,2,p.x,p.y-13,35);
- g.addColorStop(0,"#8affdf99");
- g.addColorStop(1,"#8affdf00");
- ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y-13,35,0,Math.PI*2);ctx.fill();
-
- ellipse(p.x,p.y+2,13,6,"#123f3c");
- ellipse(p.x,p.y-12+bob,13,15,"#4cc6aa");
- ellipse(p.x-5,p.y-18+bob,6,6,"#a5ffe5");
- ellipse(p.x+5,p.y-18+bob,6,6,"#a5ffe5");
-
- ellipse(p.x-4,p.y-12+bob,2,3,"#173b43");
- ellipse(p.x+4,p.y-12+bob,2,3,"#173b43");
-
- ctx.strokeStyle="#b4ffe8";ctx.lineWidth=2;
- ctx.beginPath();ctx.moveTo(p.x,p.y-26+bob);ctx.lineTo(p.x+2,p.y-34+bob);ctx.stroke();
- ellipse(p.x+2,p.y-35+bob,3,3,"#b8fff0");
+function stone(x,z){
+const g=new THREE.Group();
+mesh(g,new THREE.DodecahedronGeometry(.62),M(0x9baeb2),0,.42,0,1.2,.8,1);
+g.position.set(x,0,z);
+scene.add(g);
+resources.push({group:g,type:"stones",taken:false});
 }
 
-function drawFlora(c,p){
- const bob=Math.sin(c.phase*2)*2;
-
- ellipse(p.x,p.y+4,19,7,"#173b31");
- ellipse(p.x,p.y-7+bob,17,12,"#8ccf72");
- ellipse(p.x-11,p.y-16+bob,9,8,"#70b96b");
- ellipse(p.x+11,p.y-16+bob,9,8,"#70b96b");
-
- // گوش‌ها
- polygon([
-  {x:p.x-12,y:p.y-16+bob},{x:p.x-19,y:p.y-30+bob},
-  {x:p.x-5,y:p.y-22+bob}
- ],"#8ccf72");
- polygon([
-  {x:p.x+12,y:p.y-16+bob},{x:p.x+19,y:p.y-30+bob},
-  {x:p.x+5,y:p.y-22+bob}
- ],"#8ccf72");
-
- ellipse(p.x-5,p.y-8+bob,2,2,"#234536");
- ellipse(p.x+5,p.y-8+bob,2,2,"#234536");
-
- ctx.strokeStyle="#b6eaa0";ctx.lineWidth=2;
- ctx.beginPath();ctx.moveTo(p.x-7,p.y+2);ctx.lineTo(p.x-10,p.y+8);ctx.stroke();
- ctx.beginPath();ctx.moveTo(p.x+7,p.y+2);ctx.lineTo(p.x+10,p.y+8);ctx.stroke();
+function plant(x,z){
+const g=new THREE.Group();
+mesh(g,new THREE.CylinderGeometry(.07,.1,.8,6),M(0x5caa62),0,.4,0);
+mesh(g,new THREE.SphereGeometry(.32,10,8),M(0x8ad778),-.25,.72,0,1,.45,.65);
+mesh(g,new THREE.SphereGeometry(.32,10,8),M(0x9be58a),.25,.8,0,1,.45,.65);
+g.position.set(x,0,z);
+scene.add(g);
+resources.push({group:g,type:"plants",taken:false});
 }
 
-function drawRocky(c,p){
- const bob=Math.sin(c.phase)*1.5;
+[[-5,-2],[3,-9],[13,3],[-13,7],[1,12],[17,-12]].forEach(p=>crystal(...p));
+[[-3,8],[9,9],[-15,-3],[18,0]].forEach(p=>stone(...p));
+[[-9,-8],[6,15],[15,-4],[-17,12]].forEach(p=>plant(...p));
 
- ellipse(p.x,p.y+7,21,8,"#173b36");
- polygon([
-  {x:p.x-18,y:p.y-4+bob},{x:p.x-12,y:p.y-20+bob},
-  {x:p.x,y:p.y-26+bob},{x:p.x+15,y:p.y-18+bob},
-  {x:p.x+20,y:p.y-4+bob},{x:p.x+9,y:p.y+4+bob},
-  {x:p.x-10,y:p.y+4+bob}
- ],"#8999a3","#d5e0e2");
+// کنترل‌ها
+const input={up:false,down:false,left:false,right:false};
+const keys={};
 
- polygon([
-  {x:p.x,y:p.y-25+bob},{x:p.x+7,y:p.y-14+bob},
-  {x:p.x+2,y:p.y-5+bob},{x:p.x-6,y:p.y-14+bob}
- ],"#60d9e4","#c8ffff");
-
- ellipse(p.x-6,p.y-5+bob,2,2,"#263c48");
- ellipse(p.x+6,p.y-5+bob,2,2,"#263c48");
+function bind(id,k){
+const b=$(id);
+const on=e=>{
+e.preventDefault();
+input[k]=true;
+try{b.setPointerCapture(e.pointerId)}catch(_){}
+};
+const off=()=>input[k]=false;
+b.addEventListener("pointerdown",on);
+b.addEventListener("pointerup",off);
+b.addEventListener("pointercancel",off);
+b.addEventListener("lostpointercapture",off);
 }
 
-function drawCreature(c){
- const p=project(c.x,c.y);
- if(c.type==="lumi")drawLumi(c,p);
- if(c.type==="flora")drawFlora(c,p);
- if(c.type==="rocky")drawRocky(c,p);
+bind("up","up");
+bind("down","down");
+bind("left","left");
+bind("right","right");
 
- // نام موجود وقتی نزدیک هستیم
- const d=Math.hypot(c.x-player.x,c.y-player.y);
- if(d<115){
-  ctx.font="bold 10px Tahoma";
-  ctx.textAlign="center";
-  ctx.fillStyle="#e9ffff";
-  ctx.fillText(c.name,p.x,p.y-43);
- }
-}
-
-// ====================================
-// شخصیت Alex
-// ====================================
-
-function drawPlayer(){
- const p=project(player.x,player.y);
- const walk=player.moving?Math.sin(time*13):0;
- const bob=player.moving?Math.abs(walk)*3:Math.sin(time*2)*1.2;
-
- ctx.save();
- ctx.translate(p.x,p.y-bob);
-
- // سایه
- ellipse(0,12,19,7,"#092b2c99");
-
- // کوله پشتی
- ctx.fillStyle="#273e50";ctx.fillRect(9,-22,10,27);
- ctx.fillStyle="#42c9c4";ctx.fillRect(12,-17,5,10);
-
- // پاها
- ctx.save();ctx.translate(-5,-2);ctx.rotate(walk*.12);
- ctx.fillStyle="#263b4d";ctx.fillRect(-4,0,8,17);
- ctx.fillStyle="#182c3a";ctx.fillRect(-6,12,11,5);
- ctx.restore();
-
- ctx.save();ctx.translate(5,-2);ctx.rotate(-walk*.12);
- ctx.fillStyle="#263b4d";ctx.fillRect(-4,0,8,17);
- ctx.fillStyle="#182c3a";ctx.fillRect(-5,12,11,5);
- ctx.restore();
-
- // دست‌ها
- ctx.save();ctx.translate(-14,-18);ctx.rotate(-walk*.1);
- ctx.fillStyle="#d9e9e7";ctx.fillRect(-5,0,6,20);
- ctx.restore();
-
- ctx.save();ctx.translate(14,-18);ctx.rotate(walk*.1);
- ctx.fillStyle="#d9e9e7";ctx.fillRect(-1,0,6,20);
- ctx.restore();
-
- // لباس
- ctx.fillStyle="#eaf3ef";
- ctx.beginPath();ctx.roundRect(-14,-25,28,29,6);ctx.fill();
-
- ctx.fillStyle="#36c9c0";ctx.fillRect(-4,-21,8,19);
- ctx.fillStyle="#f4d77b";ctx.fillRect(-3,-14,6,4);
-
- // کلاه
- ellipse(0,-32,15,15,"#e9f5f3");
- ctx.fillStyle="#54cbd8";
- ctx.beginPath();ctx.ellipse(0,-33,11,8,0,0,Math.PI*2);ctx.fill();
- ellipse(-4,-37,4,2,"#c6ffff");
-
- ctx.restore();
-}
-
-// ====================================
-// ذرات و افکت‌ها
-// ====================================
-
-function addParticles(x,y,color="#7af8ed"){
- for(let i=0;i<16;i++){
-  particles.push({
-   x,y,vx:(Math.random()-.5)*3,
-   vy:(Math.random()-.5)*3,
-   life:1,size:2+Math.random()*3,color
-  });
- }
-}
-
-function drawParticles(dt){
- for(let i=particles.length-1;i>=0;i--){
-  const a=particles[i];
-  a.x+=a.vx*dt*60;
-  a.y+=a.vy*dt*60;
-  a.life-=dt*1.5;
-
-  if(a.life<=0){particles.splice(i,1);continue;}
-
-  ctx.globalAlpha=a.life;
-  ctx.fillStyle=a.color;
-  ellipse(a.x,a.y,a.size,a.size,a.color);
- }
- ctx.globalAlpha=1;
-}
-
-// ====================================
-// حرکت Alex
-// ====================================
-
-function updatePlayer(){
- let dx=0,dy=0;
-
- if(touch.up||keys.ArrowUp||keys.w){dx-=1;dy-=1;}
- if(touch.down||keys.ArrowDown||keys.s){dx+=1;dy+=1;}
- if(touch.left||keys.ArrowLeft||keys.a){dx-=1;dy+=1;}
- if(touch.right||keys.ArrowRight||keys.d){dx+=1;dy-=1;}
-
- player.moving=dx!==0||dy!==0;
-
- if(player.moving){
-  const len=Math.hypot(dx,dy);
-  player.x+=dx/len*player.speed;
-  player.y+=dy/len*player.speed;
- }
-
- player.x=Math.max(-390,Math.min(390,player.x));
- player.y=Math.max(-390,Math.min(390,player.y));
-}
-
-// ====================================
-// رندر اصلی
-// ====================================
-
-function render(timestamp){
- const dt=Math.min((timestamp-lastTime)/1000||0,.04);
- lastTime=timestamp;time+=dt;
-
- updatePlayer();
- creatures.forEach(c=>moveCreature(c,dt));
-
- ctx.clearRect(0,0,W,H);
-
- const bg=ctx.createLinearGradient(0,0,0,H);
- bg.addColorStop(0,"#173e4b");
- bg.addColorStop(1,"#102c32");
- ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
-
- drawGround();
- drawLake();
- drawShip();
-
- // عناصر بر اساس عمق
- const items=[];
-
- trees.forEach(t=>items.push({y:t[1],type:"tree",data:t}));
- objects.forEach(o=>{if(!o.taken)items.push({y:o.y,type:"object",data:o});});
- creatures.forEach(c=>items.push({y:c.y,type:"creature",data:c}));
- items.push({y:player.y,type:"player"});
-
- items.sort((a,b)=>a.y-b.y);
-
- items.forEach(item=>{
-  if(item.type==="tree")drawTree(...item.data);
-  if(item.type==="object")drawObject(item.data);
-  if(item.type==="creature")drawCreature(item.data);
-  if(item.type==="player")drawPlayer();
- });
-
- drawParticles(dt);
- requestAnimationFrame(render);
-}
-
-// درخت‌ها
-const trees=[
- [-300,-220,0],[-220,-280,1],[-80,-300,0],
- [120,-280,2],[270,-250,0],[350,-140,1],
- [-340,-50,0],[-310,170,1],[320,280,0],
- [180,300,2],[-180,280,0],[-280,220,1],
- [80,350,0],[390,100,1],[-390,-300,0]
-];
-
-requestAnimationFrame(render);
-
-// ====================================
-// کنترل لمسی
-// ====================================
-
-function bindButton(id,direction){
- const el=document.getElementById(id);
- el.addEventListener("pointerdown",e=>{
-  e.preventDefault();touch[direction]=true;
-  try{el.setPointerCapture(e.pointerId);}catch(err){}
- });
- const release=()=>touch[direction]=false;
- el.addEventListener("pointerup",release);
- el.addEventListener("pointercancel",release);
- el.addEventListener("lostpointercapture",release);
-}
-
-bindButton("up","up");
-bindButton("down","down");
-bindButton("left","left");
-bindButton("right","right");
-
-addEventListener("keydown",e=>{
- keys[e.key.length===1?e.key.toLowerCase():e.key]=true;
-});
-addEventListener("keyup",e=>{
- keys[e.key.length===1?e.key.toLowerCase():e.key]=false;
-});
+addEventListener("keydown",e=>keys[e.key.toLowerCase()]=true);
+addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
 addEventListener("blur",()=>{
- Object.keys(touch).forEach(k=>touch[k]=false);
- Object.keys(keys).forEach(k=>keys[k]=false);
+Object.keys(input).forEach(k=>input[k]=false);
+Object.keys(keys).forEach(k=>keys[k]=false);
 });
 
-// ====================================
-// منابع و جمع‌آوری
-// ====================================
+const inventory={crystals:0,stones:0,plants:0};
 
 function updateHUD(){
- document.getElementById("crystals").textContent=inventory.crystals;
- document.getElementById("stones").textContent=inventory.stones;
- document.getElementById("plants").textContent=inventory.plants;
+Object.keys(inventory).forEach(k=>$(k).textContent=inventory[k]);
 }
 
-document.getElementById("collect").onclick=()=>{
- let nearest=null,min=Infinity;
+function save(show=true){
+localStorage.setItem("beyondEarth3DSave",JSON.stringify({
+x:player.position.x,
+z:player.position.z,
+inventory,
+taken:resources.map(r=>r.taken)
+}));
+if(show)say("پیشرفت بازی ذخیره شد.");
+}
 
- for(const o of objects){
-  if(o.taken)continue;
-  const d=Math.hypot(o.x-player.x,o.y-player.y);
-  if(d<min){min=d;nearest=o;}
- }
+function load(){
+try{
+const d=JSON.parse(localStorage.getItem("beyondEarth3DSave")||"null");
+if(d){
+if(Number.isFinite(d.x))player.position.x=d.x;
+if(Number.isFinite(d.z))player.position.z=d.z;
+if(d.inventory)Object.assign(inventory,d.inventory);
+if(Array.isArray(d.taken))d.taken.forEach((v,i)=>{
+if(resources[i]){
+resources[i].taken=!!v;
+resources[i].group.visible=!v;
+}
+});
+}
+}catch(e){}
+updateHUD();
+}
 
- if(nearest&&min<55){
-  nearest.taken=true;
+$("save").onclick=()=>save(true);
 
-  if(nearest.type==="crystal")inventory.crystals++;
-  if(nearest.type==="stone")inventory.stones++;
-  if(nearest.type==="plant")inventory.plants++;
+$("collect").onclick=()=>{
+let target=null,dist=Infinity,kind="resource";
 
-  const p=project(nearest.x,nearest.y);
-  addParticles(p.x,p.y);
-  updateHUD();
-  say("منبع با موفقیت جمع‌آوری شد!");
-  saveGame(false);
- }else{
-  say("به یک منبع نزدیک‌تر شو!");
- }
+resources.forEach(r=>{
+if(!r.taken){
+const d=player.position.distanceTo(r.group.position);
+if(d<dist){dist=d;target=r;kind="resource";}
+}
+});
+
+creatures.forEach(c=>{
+const d=player.position.distanceTo(c.mesh.position);
+if(d<dist){dist=d;target=c;kind="creature";}
+});
+
+if(target&&dist<(kind==="resource"?2.7:3.2)){
+if(kind==="creature"){
+say(target.name==="LUMI"?"LUMI: موجود نورانی و کنجکاو!":target.name==="FLORA"?"FLORA: گیاه‌خوار جنگل کریستالی!":"ROCKY: موجود سنگی AURELIA!");
+}else{
+target.taken=true;
+target.group.visible=false;
+inventory[target.type]++;
+updateHUD();
+say(target.type==="crystals"?"💎 کریستال انرژی جمع‌آوری شد!":target.type==="stones"?"🪨 سنگ جمع‌آوری شد!":"🌿 گیاه فضایی جمع‌آوری شد!");
+save(false);
+}
+}else{
+say("به یک منبع یا موجود نزدیک‌تر شو.");
+}
 };
 
-// ====================================
-// تعامل با موجودات
-// ====================================
+// حلقه بازی
+const clock=new THREE.Clock();
+let yaw=0,walk=0;
 
-function interactCreature(){
- let nearest=null,min=Infinity;
+function animate(){
+requestAnimationFrame(animate);
+const dt=Math.min(clock.getDelta(),.04);
 
- for(const c of creatures){
-  const d=Math.hypot(c.x-player.x,c.y-player.y);
-  if(d<min){min=d;nearest=c;}
- }
+const f=(input.up||keys.arrowup||keys.w?1:0)-(input.down||keys.arrowdown||keys.s?1:0);
+const s=(input.right||keys.arrowright||keys.d?1:0)-(input.left||keys.arrowleft||keys.a?1:0);
+const moving=!!(f||s);
 
- if(nearest&&min<75){
-  const p=project(nearest.x,nearest.y);
-  addParticles(p.x,p.y,nearest.color);
+if(moving){
+const mx=Math.sin(yaw)*f+Math.cos(yaw)*s;
+const mz=-Math.cos(yaw)*f+Math.sin(yaw)*s;
+const len=Math.hypot(mx,mz)||1;
 
-  if(nearest.type==="lumi"){
-   say("LUMI: موجودی کنجکاو و نورانی!");
-  }else if(nearest.type==="flora"){
-   say("FLORA: گیاه‌خوار جنگل کریستالی!");
-  }else{
-   say("ROCKY: موجود سنگی سیاره AURELIA!");
-  }
- }else{
-  say("برای بررسی، به موجودات نزدیک‌تر شو.");
- }
+player.position.x=THREE.MathUtils.clamp(player.position.x+mx/len*4.4*dt,-32,32);
+player.position.z=THREE.MathUtils.clamp(player.position.z+mz/len*4.4*dt,-32,32);
+player.rotation.y=Math.atan2(mx,mz);
+
+walk+=dt*10;
+legs[0].rotation.x=Math.sin(walk)*.45;
+legs[1].rotation.x=Math.sin(walk+Math.PI)*.45;
+arms[0].rotation.x=Math.sin(walk+Math.PI)*.25;
+arms[1].rotation.x=Math.sin(walk)*.25;
+player.position.y=Math.abs(Math.sin(walk))*.06;
+}else{
+legs.concat(arms).forEach(m=>m.rotation.x=THREE.MathUtils.lerp(m.rotation.x,0,dt*8));
+player.position.y=THREE.MathUtils.lerp(player.position.y,0,dt*8);
 }
 
-// دکمه جمع‌آوری با نزدیک بودن به موجود، آن را بررسی می‌کند.
-const collectButton=document.getElementById("collect");
-let lastAction=0;
-collectButton.addEventListener("contextmenu",e=>e.preventDefault());
+creatures.forEach((c,i)=>{
+const p=c.mesh.position;
+const d=p.distanceTo(player.position);
 
-// ====================================
-// ذخیره و بارگذاری
-// ====================================
-
-function saveGame(show=true){
- try{
-  const data={
-   player:{x:player.x,y:player.y},
-   inventory,
-   taken:objects.map(o=>o.taken)
-  };
-  localStorage.setItem("beyondEarthSave",JSON.stringify(data));
-  if(show)say("بازی ذخیره شد!");
- }catch(e){
-  say("ذخیره انجام نشد!");
- }
+if(c.kind==="lumi"&&d<8&&d>2.3){
+p.addScaledVector(player.position.clone().sub(p).normalize(),c.speed*dt);
+}else if(c.kind==="flora"&&d<5){
+p.addScaledVector(p.clone().sub(player.position).normalize(),c.speed*dt*1.8);
+}else if(c.kind==="rocky"){
+p.x=c.home.x+Math.sin(clock.elapsedTime*.35)*.55;
+p.z=c.home.z+Math.cos(clock.elapsedTime*.35)*.55;
+}else if(c.kind==="flora"&&d>8){
+p.x=THREE.MathUtils.lerp(p.x,c.home.x,dt*.12);
+p.z=THREE.MathUtils.lerp(p.z,c.home.z,dt*.12);
 }
 
-function loadGame(){
- try{
-  const raw=localStorage.getItem("beyondEarthSave");
-  if(!raw)return;
-  const d=JSON.parse(raw);
-
-  if(d.player){
-   player.x=Number(d.player.x)||0;
-   player.y=Number(d.player.y)||0;
-  }
-  if(d.inventory){
-   inventory.crystals=Number(d.inventory.crystals)||0;
-   inventory.stones=Number(d.inventory.stones)||0;
-   inventory.plants=Number(d.inventory.plants)||0;
-  }
-  if(Array.isArray(d.taken)){
-   d.taken.forEach((v,i)=>{
-    if(objects[i])objects[i].taken=Boolean(v);
-   });
-  }
- }catch(e){}
- updateHUD();
-}
-
-document.getElementById("save").onclick=()=>saveGame(true);
-
-// با لمس طولانی دکمه جمع‌آوری، موجود نزدیک بررسی می‌شود.
-let holdTimer;
-collectButton.addEventListener("pointerdown",()=>{
- holdTimer=setTimeout(interactCreature,650);
+c.mesh.position.y=.06+Math.sin(clock.elapsedTime*2+i)*.06;
 });
-collectButton.addEventListener("pointerup",()=>clearTimeout(holdTimer));
-collectButton.addEventListener("pointercancel",()=>clearTimeout(holdTimer));
 
-loadGame();
+resources.forEach(r=>{
+if(!r.taken&&r.type==="crystals")r.group.rotation.y+=dt*.7;
+});
+
+ring.rotation.z=Math.sin(clock.elapsedTime)*.025;
+
+const desired=player.position.clone().add(new THREE.Vector3(Math.sin(yaw)*8,5.4,Math.cos(yaw)*8));
+camera.position.lerp(desired,1-Math.pow(.001,dt));
+camera.lookAt(player.position.clone().add(new THREE.Vector3(0,1.5,0)));
+
+renderer.render(scene,camera);
+}
+
+load();
+animate();
+loading.style.display="none";
+
+addEventListener("resize",()=>{
+camera.aspect=innerWidth/innerHeight;
+camera.updateProjectionMatrix();
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
+});
+
+}catch(e){
+loading.innerHTML="خطا در بارگذاری بازی.<br><small>"+String(e)+"<br>اتصال اینترنت را بررسی کن.</small>";
+console.error(e);
+}
 </script>
 </body>
 </html>
