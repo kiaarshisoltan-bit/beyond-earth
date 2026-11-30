@@ -245,7 +245,7 @@ const scene=new THREE.Scene();
 
 scene.background=new THREE.Color(0x9bded7);
 
-scene.fog=new THREE.Fog(0x9bded7,45,115);
+scene.fog=new THREE.Fog(0x9bded7,52,125);
 
 
 // =====================================================
@@ -253,7 +253,7 @@ scene.fog=new THREE.Fog(0x9bded7,45,115);
 // =====================================================
 
 const camera=new THREE.PerspectiveCamera(
- 56,
+ 53,
  innerWidth/innerHeight,
  .1,
  220
@@ -271,7 +271,7 @@ const renderer=new THREE.WebGLRenderer({
 });
 
 renderer.setPixelRatio(
- Math.min(devicePixelRatio,1.5)
+ Math.min(devicePixelRatio,1.35)
 );
 
 renderer.setSize(innerWidth,innerHeight);
@@ -394,21 +394,41 @@ function makeMesh(
 
 
 // =====================================================
-// GROUND
+// NATURAL PLANET GROUND - procedural texture
 // =====================================================
+const groundCanvas=document.createElement("canvas");
+groundCanvas.width=1024;groundCanvas.height=1024;
+const gc=groundCanvas.getContext("2d");
+gc.fillStyle="#287b5b";gc.fillRect(0,0,1024,1024);
 
-const ground=makeMesh(
- scene,
- new THREE.PlaneGeometry(150,150),
- mat(0x28694f),
- 0,-.05,0
-);
-
+// لکه‌های نرم چمن با طیف‌های سبز
+for(let i=0;i<2600;i++){
+ const x=Math.random()*1024,y=Math.random()*1024;
+ const r=8+Math.random()*42;
+ const colors=["rgba(91,177,112,.10)","rgba(13,83,62,.12)",
+  "rgba(145,207,132,.08)","rgba(17,105,77,.12)"];
+ const grad=gc.createRadialGradient(x,y,0,x,y,r);
+ grad.addColorStop(0,colors[i%colors.length]);
+ grad.addColorStop(1,"rgba(30,120,83,0)");
+ gc.fillStyle=grad;gc.beginPath();gc.arc(x,y,r,0,Math.PI*2);gc.fill();
+}
+// ذرات ریز طبیعی روی خاک
+for(let i=0;i<18000;i++){
+ const x=Math.random()*1024,y=Math.random()*1024;
+ const c=Math.random()>.5?"rgba(190,225,157,.16)":"rgba(5,57,43,.13)";
+ gc.fillStyle=c;gc.fillRect(x,y,1+Math.random()*2,1+Math.random()*2);
+}
+const groundTexture=new THREE.CanvasTexture(groundCanvas);
+groundTexture.wrapS=groundTexture.wrapT=THREE.RepeatWrapping;
+groundTexture.repeat.set(3,3);
+groundTexture.colorSpace=THREE.SRGBColorSpace;
+const ground=makeMesh(scene,new THREE.PlaneGeometry(150,150),
+ new THREE.MeshStandardMaterial({map:groundTexture,color:0xffffff,
+ roughness:1,metalness:0}),0,-.05,0);
 ground.rotation.x=-Math.PI/2;
 
-
 // =====================================================
-// DISTANT CARTOON MOUNTAINS
+ // DISTANT CARTOON MOUNTAINS
 // =====================================================
 
 const ridgeMats=[
@@ -636,80 +656,63 @@ lakeRing.scale.set(1.5,.8,1);
 // =====================================================
 
 function createTree(x,z,size=1){
-
  const g=new THREE.Group();
-
  g.position.set(x,0,z);
-
  g.scale.setScalar(size);
-
  scene.add(g);
 
-
- makeMesh(
-  g,
-  new THREE.CylinderGeometry(.22,.32,2.5,8),
-  mat(0x855437),
-  0,1.25,0
- );
-
-
- const leaves=[
-  [0,3.1,0,1.15],
-  [.65,2.8,.1,.85],
-  [-.65,2.8,.1,.85],
-  [0,3.8,-.1,.72]
+ const bark=mat(0x76503b,.92);
+ const barkLight=mat(0x987052,.9);
+ const leafMats=[
+  mat(0x126b50,.88),mat(0x19845d,.82),mat(0x29a873,.78),
+  mat(0x48bd80,.76),mat(0x83d99b,.8)
  ];
 
-
- leaves.forEach((p,i)=>{
-
-  const leaf=makeMesh(
-   g,
-   new THREE.IcosahedronGeometry(p[3],2),
-   mat([
-    0x26885e,
-    0x36a975,
-    0x54bd82,
-    0x8be1a0
-   ][i],.72),
-   p[0],p[1],p[2]
-  );
-
-  leaf.rotation.set(
-   i*.18,
-   i*.7,
-   i*.12
-  );
-
- });
-
-
- if(Math.random()>.62){
-
-  const fruit=makeMesh(
-   g,
-   new THREE.SphereGeometry(.12,10,8),
-   mat(0x7df4dc,.25,.15),
-   .45,2.35,.38
-  );
-
-  const glow=new THREE.PointLight(
-   0x66ffdb,
-   .35,
-   2.5
-  );
-
-  glow.position.copy(fruit.position);
-
-  g.add(glow);
-
+ // ریشه‌های پهن و تنه‌ی چندبخشی
+ makeMesh(g,new THREE.CylinderGeometry(.28,.43,2.7,10),bark,0,1.35,0);
+ for(let r=0;r<5;r++){
+  const a=r/5*Math.PI*2;
+  const root=makeMesh(g,new THREE.ConeGeometry(.22,1.05,7),bark,
+   Math.cos(a)*.32,.28,Math.sin(a)*.32,.72,1,.72);
+  root.rotation.z=Math.cos(a)*-.48;
+  root.rotation.x=Math.sin(a)*.48;
+ }
+ for(let b=0;b<3;b++){
+  const branch=makeMesh(g,new THREE.CylinderGeometry(.07,.13,1.15,7),
+   barkLight,0,2.25,0);
+  const a=b*Math.PI*2/3+.4;
+  branch.position.set(Math.cos(a)*.35,2.55,Math.sin(a)*.35);
+  branch.rotation.z=Math.cos(a)*-.65;
+  branch.rotation.x=Math.sin(a)*.65;
  }
 
+ // تاج درخت با لایه‌های حجمی و رنگ‌های طبیعی
+ const clusters=[
+  [0,3.05,0,1.12,0],[.72,2.92,.05,.82,1],[-.72,2.92,.05,.82,2],
+  [.18,3.75,-.12,.78,3],[-.38,3.52,.48,.72,2],
+  [.42,3.35,-.52,.72,1],[0,2.65,.62,.68,3]
+ ];
+ clusters.forEach((p,i)=>{
+  const leaf=makeMesh(g,new THREE.IcosahedronGeometry(p[3],2),
+   leafMats[p[4]],p[0],p[1],p[2],
+   1+(i%2)*.08,1.08,1-(i%3)*.04);
+  leaf.rotation.set(i*.19,i*.73,i*.11);
+ });
+ // لکه‌های روشن روی تاج برای حس نور خورشید
+ for(let k=0;k<3;k++){
+  const a=k*2.1+.5;
+  makeMesh(g,new THREE.SphereGeometry(.18,10,8),leafMats[4],
+   Math.cos(a)*.72,3.55+Math.sin(a)*.3,Math.sin(a)*.72,
+   1.2,.55,1);
+ }
+ if(Math.random()>.68){
+  const fruit=makeMesh(g,new THREE.SphereGeometry(.13,12,10),
+   mat(0x79f4d7,.22,.18),.55,2.55,.42);
+  const glow=new THREE.PointLight(0x66ffdb,.22,2);
+  glow.position.copy(fruit.position);g.add(glow);
+ }
  return g;
-
 }
-
 
 for(let i=0;i<55;i++){
 
@@ -732,6 +735,37 @@ for(let i=0;i<55;i++){
 
 }
 
+
+// =====================================================
+// FOREST FLOOR DETAILS - ferns, stones and glowing mushrooms
+// =====================================================
+const fernMats=[mat(0x277c55),mat(0x3b9a68),mat(0x70bd7d)];
+for(let i=0;i<95;i++){
+ const x=THREE.MathUtils.randFloatSpread(78);
+ const z=THREE.MathUtils.randFloatSpread(78);
+ if(Math.hypot(x,z)<5)continue;
+ const fern=new THREE.Group();fern.position.set(x,0,z);scene.add(fern);
+ const count=5+(i%3);
+ for(let j=0;j<count;j++){
+  const a=j/count*Math.PI*2;
+  const fr=makeMesh(fern,new THREE.ConeGeometry(.13,.95,5),
+   fernMats[j%3],Math.cos(a)*.28,.43,Math.sin(a)*.28,
+   .72,1,.55);
+  fr.rotation.z=-Math.cos(a)*.48;
+  fr.rotation.x=Math.sin(a)*.48;
+ }
+}
+for(let i=0;i<34;i++){
+ const x=THREE.MathUtils.randFloatSpread(72);
+ const z=THREE.MathUtils.randFloatSpread(72);
+ if(Math.hypot(x,z)<5)continue;
+ const stem=makeMesh(scene,new THREE.CylinderGeometry(.07,.09,.28,8),
+  mat(0xe8d7b2),x,.14,z);
+ const cap=makeMesh(scene,new THREE.SphereGeometry(.23,12,8),
+  mat(i%2?0xd96c75:0xe6a85e),x,.34,z,1,.55,1);
+ const glow=new THREE.PointLight(i%2?0xff7890:0xffc66b,.12,1.5);
+ glow.position.set(x,.55,z);scene.add(glow);
+}
 
 // =====================================================
 // CRASHED SPACESHIP
@@ -823,8 +857,7 @@ function createLumi(){
  );
 
  glow.position.y=1;
-
- g.add(glow);
+  g.add(glow);
 
 
  makeMesh(
